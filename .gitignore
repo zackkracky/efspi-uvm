@@ -1,0 +1,8 @@
+obj_dir/
+build/
+sim_build/
+*.fst
+*.vcd
+*.log
+__pycache__/
+results/raw/
