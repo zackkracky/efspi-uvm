@@ -1,0 +1,25 @@
+name: repo-hygiene
+on: [push, pull_request]
+jobs:
+  paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Only allowlisted paths are tracked
+        shell: bash
+        run: |
+          bad=0
+          while IFS= read -r p; do
+            case "$p" in
+              Makefile|README.md|LICENSE|NOTICE|.gitignore) ok=1 ;;
+              .github/workflows/*.yml) ok=1 ;;
+              docs/VPLAN.md|docs/VENDOR_TB_REVIEW.md|docs/SPEC_ISSUES.md|docs/BUG_LOG.md|docs/TOOL_GAPS.md|docs/REPORT.md|docs/img/*.png) ok=1 ;;
+              dut/UPSTREAM.md) ok=1 ;;
+              */.*|.*) ok=0 ;;
+              *.md) ok=0 ;;
+              dut/*|tb/*|scripts/*|mutants/*|vendor_tb/*|results/*|site/*) ok=1 ;;
+              *) ok=0 ;;
+            esac
+            [ "$ok" = 1 ] || { echo "not allowed: $p"; bad=1; }
+          done < <(git ls-files)
+          exit $bad
