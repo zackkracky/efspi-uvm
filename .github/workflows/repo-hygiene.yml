@@ -13,7 +13,7 @@ jobs:
             case "$p" in
               Makefile|README.md|LICENSE|NOTICE|.gitignore) ok=1 ;;
               .github/workflows/*.yml) ok=1 ;;
-              docs/VPLAN.md|docs/VENDOR_TB_REVIEW.md|docs/SPEC_ISSUES.md|docs/BUG_LOG.md|docs/TOOL_GAPS.md|docs/REPORT.md|docs/img/*.png) ok=1 ;;
+              docs/VPLAN.md|docs/VENDOR_TB_REVIEW.md|docs/SPEC_ISSUES.md|docs/BUG_LOG.md|docs/TOOL_GAPS.md|docs/REPORT.md|docs/TOOLCHAIN.md|docs/img/*.png) ok=1 ;;
               dut/UPSTREAM.md) ok=1 ;;
               */.*|.*) ok=0 ;;
               *.md) ok=0 ;;
