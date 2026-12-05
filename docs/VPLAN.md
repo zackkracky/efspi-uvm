@@ -12,6 +12,18 @@ Coverage percentages are not typed here; they are generated into results/ by `ma
 |---|---|---|---|
 | 0xFF10 | GCLK | CLKGATE | EF_UVM bus_env/bus_regs.py (vendor TB) |
 
+## Clock configuration
+
+GCLK only gates when the RTL is compiled with `CLKG_GENERIC`: `ef_util_lib.v:389` then drives
+`clk_o = clk & clk_en`, while `:391` ties `clk_o` to `clk` and the register has no effect. Nothing
+under the DUT or the vendor testbench defines it, so the define has to come from the compile line.
+
+Decided 2026-12-05: both testbenches run gated. The five upstream tests pass in both configurations
+at seed 1, with 0 UVM_ERROR and 0 UVM_FATAL either way, so running gated costs no vendor-side
+coverage and keeps REG-04 reachable; clock-gating mutants stay in the frozen set. The Makefile
+carries the config (`DUT_DEFINES` for Verilator, `VTB_MACROS` for the vendor flow) and
+docs/VENDOR_TB_REVIEW.md records the per-test numbers.
+
 ## Rows
 
 | ID | Feature | Spec ref | Stimulus | Check | Coverage item | Status |
@@ -19,7 +31,7 @@ Coverage percentages are not typed here; they are generated into results/ by `ma
 | REG-01 | Reset values of all registers | README register table; YAML | uvm_reg_hw_reset_seq | RAL mirror compare | reg field reset sampled | open: M1 |
 | REG-02 | Access policy of every field | README register table; YAML | uvm_reg_bit_bash_seq | RAL mirror compare | reg field access | open: M1 |
 | REG-03 | PR prescaler, SCK = clk / PR, PR >= 2 | README PR row | write PR, run traffic | SPI monitor measures SCK period | PR values | open: M2 |
-| REG-04 | GCLK enables the core clock | README GCLK row | write GCLK 0/1 | traffic stalls with GCLK=0 | GCLK values | open: depends on clock-gate config (STATUS) |
+| REG-04 | GCLK enables the core clock | README GCLK row | write GCLK 0/1 | traffic stalls with GCLK=0 | GCLK values | open: M3 |
 | SPI-01 | TX path: TXDATA write to MOSI byte, 4 CPOL/CPHA modes | README CFG, PDF | virtual seq: configure via RAL, write TXDATA | scoreboard: predicted vs observed MOSI | mode x data pattern | open: M2 |
 | SPI-02 | RX path: MISO byte to RXDATA, 4 modes, rx_en | README CTRL, PDF | reactive SPI slave drives MISO | scoreboard: predicted vs read RXDATA | mode x data pattern | open: M2 |
 | SPI-03 | SS and enable control | README CTRL | toggle SS, enable | SPI monitor, scoreboard | CTRL fields | open: M2 |

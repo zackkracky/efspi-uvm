@@ -26,13 +26,27 @@ efabless [EF_SPI](https://github.com/efabless/EF_SPI) at a pinned commit, vendor
 
 Exact versions and commits are recorded with every result in results/.
 
+## Reproduce
+
+```bash
+make lint        # Verilator lint: vendored RTL (warnings recorded) and the testbench (-Wall)
+make dut-check   # dut/ against the SHA-256 hashes in dut/UPSTREAM.md
+make vendor-tb   # upstream cocotb testbench, fetched at its pinned commits and run locally
+```
+
+`make help` lists every target. Each tool path is a variable, so a different install works without
+editing anything: `make lint VERILATOR=/usr/bin/verilator`. Versions and build steps are in
+docs/TOOLCHAIN.md. `make sim`, `make regress` and the result targets arrive with the testbench.
+
 ## Repository layout
 
 | Path | Content |
 |---|---|
 | dut/ | Vendored upstream RTL, unmodified, with hashes |
+| Makefile | Entry points for lint, simulation, coverage, results |
 | scripts/ | Tooling; today: vendor.sh (pinned vendoring and hash check) |
-| docs/ | Verification plan, vendor TB review, spec issues, bug log, tool gaps, report |
+| vendor_tb/ | Fetches the upstream cocotb testbench at pinned commits and runs it; no copy of their code |
+| docs/ | Verification plan, vendor TB review, spec issues, bug log, tool gaps, toolchain, report |
 
 ## Licence
 
