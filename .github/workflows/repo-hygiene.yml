@@ -16,6 +16,8 @@ jobs:
               docs/VPLAN.md|docs/VENDOR_TB_REVIEW.md|docs/SPEC_ISSUES.md|docs/BUG_LOG.md|docs/TOOL_GAPS.md|docs/REPORT.md|docs/img/*.png) ok=1 ;;
               dut/UPSTREAM.md) ok=1 ;;
               */.*|.*) ok=0 ;;
+              docs/bugs/*/*) ok=0 ;;
+              docs/bugs/TEMPLATE.md|docs/bugs/BUG-[0-9][0-9]-*.md) ok=1 ;;
               *.md) ok=0 ;;
               dut/*|tb/*|scripts/*|mutants/*|vendor_tb/*|results/*|site/*) ok=1 ;;
               *) ok=0 ;;
