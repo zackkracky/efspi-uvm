@@ -1,0 +1,23 @@
+efspi-uvm
+Copyright 2026 Arnav Battu
+
+Original code in this repository (tb/, scripts/, mutants/, vendor_tb/,
+Makefile, CI workflows, docs) is licensed under the Apache License 2.0,
+see LICENSE.
+
+Third-party files in dut/ are unmodified copies; each keeps its original
+header. Sources and commits are recorded in dut/UPSTREAM.md.
+
+  dut/EF_SPI/hdl/rtl/EF_SPI.v                 Apache-2.0, Copyright 2022 Efabless Corp.
+  dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v Apache-2.0, Copyright 2025 Efabless Corp.
+  dut/EF_SPI/EF_SPI.yaml                      Apache-2.0 (info.license in the file), Efabless Corp.
+  dut/EF_SPI/EF_SPI.pdf                       Efabless Corp.; no licence stated upstream
+  dut/EF_IP_UTIL/hdl/ef_util_lib.v            Apache-2.0, Copyright 2024 Efabless Corp
+  dut/EF_SPI/hdl/rtl/spi_master.v             LGPL-2.1-or-later, Copyright (C) 2009 Ubixum, Inc.
+
+spi_master.v is distributed under the GNU Lesser General Public License,
+version 2.1 or later, as stated in its header; it is not relicensed.
+
+Used at build time but not distributed here (fetched at pinned commits):
+  UVM library, github.com/verilator/uvm   Apache-2.0, Accellera Systems Initiative
+  EF_UVM, github.com/efabless/EF_UVM       vendor testbench library; no licence stated upstream
