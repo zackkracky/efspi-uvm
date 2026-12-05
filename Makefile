@@ -1,0 +1,110 @@
+# efspi-uvm entry points. Every tool path is a variable; override it on the command line:
+#   make lint VERILATOR=/usr/bin/verilator
+# Run `make` or `make help` for the target list.
+SHELL := /bin/bash
+
+TOOLS      ?= $(HOME)/tools
+VERILATOR  ?= $(TOOLS)/verilator-5.054/bin/verilator
+VCOV       ?= $(TOOLS)/verilator-5.054/bin/verilator_coverage
+UVM_HOME   ?= $(TOOLS)/src/uvm-verilator-org   # verilator/uvm 656f20d, IEEE 1800.2-2020
+VENV_RDL   ?= $(TOOLS)/venv-rdl                # peakrdl, peakrdl-uvm, systemrdl-compiler
+SOLVER     ?= $(TOOLS)/z3-5.3.3/bin/z3 --in    # constrained randomize() needs this set
+GENHTML    ?= genhtml
+
+BUILD   ?= build
+DUT_F   ?= dut/rtl.f
+# Gated clock config: without this, ef_util_lib.v:391 ties clk_o to clk and the GCLK register
+# has no effect. With it, line 389 gates (clk & clk_en). The vendor testbench passes its five
+# tests in both configs, so both testbenches run gated and GCLK is exercised.
+# DUT_DEFINES is Verilator syntax, VTB_MACROS the iverilog spelling of the same config.
+DUT_DEFINES ?= +define+CLKG_GENERIC
+VTB_MACROS  ?= -DCLKG_GENERIC
+DUT_TOP ?= EF_SPI_APB
+TB_F    ?= tb/tb.f
+TB_TOP  ?= tb_top
+TEST    ?= hello_test
+SEED    ?= 1
+N       ?= 20
+JOBS    ?= $(shell nproc)
+
+UVM_SRC   := $(UVM_HOME)/src/uvm_pkg.sv $(UVM_HOME)/src/dpi/uvm_dpi.cc
+# --binary --timing --vpi with uvm_pkg.sv + uvm_dpi.cc is the combination the UVM hello
+# test was built with; --assert and --coverage are added by the targets that need them.
+SIM_FLAGS ?= --binary --timing --vpi --assert -j $(JOBS) -Wno-fatal
+
+.PHONY: help lint lint-dut lint-tb ral sim regress cov vendor-tb dut-check \
+        mutants killtable report site clean distclean
+.DEFAULT_GOAL := help
+
+help:
+	@sed -n 's/^#> //p' Makefile
+
+#> lint              lint dut/ (warnings recorded, not fatal) and tb/ (-Wall, fatal)
+lint: lint-dut lint-tb
+
+lint-dut:
+	@mkdir -p $(BUILD)
+	@# dut/ is vendored and never edited, so upstream warnings cannot be fixed here:
+	@# -Wno-fatal keeps them non-fatal and the count is recorded. Errors still fail.
+	$(VERILATOR) --lint-only -Wno-fatal --top-module $(DUT_TOP) $(DUT_DEFINES) -f $(DUT_F) \
+	  2> $(BUILD)/lint-dut.log
+	@printf 'lint dut: %s warnings, %s errors (%s)\n' \
+	  "$$(grep -c '^%Warning' $(BUILD)/lint-dut.log)" \
+	  "$$(grep -c '^%Error'   $(BUILD)/lint-dut.log)" "$(BUILD)/lint-dut.log"
+
+lint-tb:
+	@if [ ! -f $(TB_F) ]; then echo "lint tb: $(TB_F) not present yet"; exit 0; fi; \
+	 $(VERILATOR) --lint-only -Wall --timing --top-module $(TB_TOP) $(DUT_DEFINES) \
+	   +incdir+$(UVM_HOME)/src $(UVM_HOME)/src/uvm_pkg.sv -f $(DUT_F) -f $(TB_F)
+
+#> ral               generate tb/ral from EF_SPI.yaml (PeakRDL)
+ral:
+	@test -x scripts/gen_ral.sh || { echo "make ral: scripts/gen_ral.sh not present (M1)"; exit 1; }
+	VENV_RDL=$(VENV_RDL) scripts/gen_ral.sh
+
+#> sim TEST= SEED=   build and run one UVM test
+sim:
+	@test -f $(TB_F) || { echo "make sim: tb/ not present (ticket f)"; exit 1; }
+	@mkdir -p $(BUILD)
+	VERILATOR_SOLVER="$(SOLVER)" $(VERILATOR) $(SIM_FLAGS) $(DUT_DEFINES) \
+	  --Mdir $(BUILD)/obj_$(TEST) -o sim --top-module $(TB_TOP) \
+	  +incdir+$(UVM_HOME)/src $(UVM_SRC) -f $(DUT_F) -f $(TB_F)
+	cd $(BUILD)/obj_$(TEST) && VERILATOR_SOLVER="$(SOLVER)" \
+	  ./sim +UVM_TESTNAME=$(TEST) +verilator+seed+$(SEED) 2>&1 | tee ../$(TEST)-$(SEED).log
+
+#> regress N= TEST=  run TEST over seeds 1..N
+regress:
+	@for s in $$(seq 1 $(N)); do \
+	   $(MAKE) --no-print-directory sim TEST=$(TEST) SEED=$$s || exit 1; \
+	 done
+
+#> cov               merge coverage.dat files and report code coverage
+cov:
+	@ls $(BUILD)/obj_*/coverage.dat >/dev/null 2>&1 || \
+	  { echo "make cov: no coverage.dat under $(BUILD) (run make regress first)"; exit 1; }
+	$(VCOV) --write $(BUILD)/coverage-merged.dat $(BUILD)/obj_*/coverage.dat
+	$(VCOV) --annotate $(BUILD)/annotated $(BUILD)/coverage-merged.dat
+	@command -v $(GENHTML) >/dev/null || echo "cov: $(GENHTML) not installed, HTML skipped"
+
+#> vendor-tb TEST=   run the upstream cocotb/uvm-python testbench at its pinned commits
+vendor-tb: TEST := MISO_MOSI_test
+vendor-tb:
+	@# VTB_MACROS= runs the upstream configuration instead of the gated one
+	vendor_tb/run.sh --test $(TEST) --seed $(SEED) --macros "$(VTB_MACROS)"
+
+#> dut-check         verify dut/ against the hashes in dut/UPSTREAM.md
+dut-check:
+	scripts/vendor.sh --check dut
+
+#> mutants killtable report site   (M4)
+mutants killtable report site:
+	@echo "make $@: not yet (M4)"; exit 1
+
+#> clean             remove build output
+clean:
+	rm -rf $(BUILD) obj_dir sim_build
+	rm -f *.fst *.vcd coverage.dat
+
+#> distclean         also remove the vendor-TB clones and venv
+distclean: clean
+	vendor_tb/run.sh --clean

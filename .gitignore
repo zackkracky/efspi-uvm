@@ -6,3 +6,4 @@ sim_build/
 *.log
 __pycache__/
 results/raw/
+vendor_tb/work/
