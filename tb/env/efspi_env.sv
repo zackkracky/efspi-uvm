@@ -1,4 +1,4 @@
-// efspi_env: both agents, the register model with an explicit predictor, and the scoreboard
+// efspi_env: both agents, the register model with an explicit predictor, scoreboard and coverage
 class efspi_env extends uvm_env;
   `uvm_component_utils(efspi_env)
 
@@ -9,6 +9,7 @@ class efspi_env extends uvm_env;
   apb_reg_adapter               adapter;
   uvm_reg_predictor #(apb_item) predictor;
   efspi_scoreboard              sb;
+  efspi_coverage                cov;
   efspi_vsequencer              vsqr;
 
   function new(string name, uvm_component parent);
@@ -26,7 +27,10 @@ class efspi_env extends uvm_env;
     vsqr      = efspi_vsequencer::type_id::create("vsqr", this);
     adapter   = apb_reg_adapter::type_id::create("adapter");
     predictor = uvm_reg_predictor#(apb_item)::type_id::create("predictor", this);
-    if (cfg.has_scoreboard) sb = efspi_scoreboard::type_id::create("sb", this);
+    if (cfg.has_scoreboard) begin
+      sb  = efspi_scoreboard::type_id::create("sb", this);
+      cov = efspi_coverage::type_id::create("cov", this);
+    end
     ral = efspi::type_id::create("ral");
     ral.build();
     ral.lock_model();
@@ -47,6 +51,8 @@ class efspi_env extends uvm_env;
       m_apb.ap.connect(sb.apb_imp);
       m_spi.start_ap.connect(sb.start_imp);
       m_spi.frame_ap.connect(sb.frame_imp);
+      sb.state_ap.connect(cov.state_imp);
+      m_spi.frame_ap.connect(cov.frame_imp);
     end
   endfunction
 endclass

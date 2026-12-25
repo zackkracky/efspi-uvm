@@ -2,6 +2,7 @@
 +incdir+tb/agents/apb
 +incdir+tb/agents/spi
 +incdir+tb/refmodel
++incdir+tb/cov
 +incdir+tb/env
 +incdir+tb/seqs
 +incdir+tb/tests
