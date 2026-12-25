@@ -1,0 +1,14 @@
+# id: M08
+# class: fifo flush
+# file: dut/EF_IP_UTIL/hdl/ef_util_lib.v:214
+# description: flush leaves the full flag set, so a FIFO flushed while full accepts no more data
+--- a/dut/EF_IP_UTIL/hdl/ef_util_lib.v
++++ b/dut/EF_IP_UTIL/hdl/ef_util_lib.v
+@@ -211,7 +211,6 @@
+             begin
+                 w_ptr_reg <= 'b0;
+                 r_ptr_reg <= 'b0;
+-                full_reg  <= 1'b0;
+                 empty_reg <= 1'b1;
+                 level_reg <= 'd0;
+             end

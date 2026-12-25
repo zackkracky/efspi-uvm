@@ -1,0 +1,15 @@
+# id: M16
+# class: chip select
+# file: dut/EF_SPI/hdl/rtl/EF_SPI.v:86
+# description: csb is released whenever the shifter is idle, so bytes of one frame are split
+--- a/dut/EF_SPI/hdl/rtl/EF_SPI.v
++++ b/dut/EF_SPI/hdl/rtl/EF_SPI.v
+@@ -83,7 +83,7 @@
+     assign      tx_level_below = tx_level < tx_threshold;
+     assign      rx_level_above = rx_level > rx_threshold;
+ 
+-    assign      csb = ~ss;
++    assign      csb = ~(ss & busy);
+     
+     ef_util_ped done_ed (
+         .clk(clk),

@@ -1,0 +1,14 @@
+# id: M07
+# class: fifo level
+# file: dut/EF_IP_UTIL/hdl/ef_util_lib.v:260
+# description: level counts up when a push and a pop hit the same clock, and stays one too high
+--- a/dut/EF_IP_UTIL/hdl/ef_util_lib.v
++++ b/dut/EF_IP_UTIL/hdl/ef_util_lib.v
+@@ -258,6 +258,7 @@
+             2'b11: begin
+                 w_ptr_next = w_ptr_succ;
+                 r_ptr_next = r_ptr_succ;
++                level_next = level_reg + 1;
+             end
+         endcase
+     end

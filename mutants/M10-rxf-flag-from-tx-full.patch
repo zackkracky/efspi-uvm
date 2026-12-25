@@ -1,0 +1,15 @@
+# id: M10
+# class: interrupt set
+# file: dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:198
+# description: RXF interrupt flag is wired to the TX full signal
+--- a/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
++++ b/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
+@@ -195,7 +195,7 @@
+   wire [0:0] TXE = tx_empty;
+   wire [0:0] TXF = tx_full;
+   wire [0:0] RXE = rx_empty;
+-  wire [0:0] RXF = rx_full;
++  wire [0:0] RXF = tx_full;
+   wire [0:0] TXB = tx_level_below;
+   wire [0:0] RXA = rx_level_above;
+ 

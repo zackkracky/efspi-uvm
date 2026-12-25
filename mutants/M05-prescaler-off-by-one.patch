@@ -1,0 +1,15 @@
+# id: M05
+# class: prescaler
+# file: dut/EF_SPI/hdl/rtl/spi_master.v:76
+# description: prescaler compares the count instead of the next count: SCK period is PR + 2
+--- a/dut/EF_SPI/hdl/rtl/spi_master.v
++++ b/dut/EF_SPI/hdl/rtl/spi_master.v
+@@ -73,7 +73,7 @@
+ 
+    reg  [CLK_DIVIDER_WIDTH-1:0]  clk_count;
+    wire [CLK_DIVIDER_WIDTH-1:0]  next_clk_count = clk_count + 1;
+-   wire pulse = (next_clk_count == (clk_divider >> 1)) & enable;
++   wire pulse = (clk_count == (clk_divider >> 1)) & enable;
+    reg    state;
+ 
+ `ifdef verilator

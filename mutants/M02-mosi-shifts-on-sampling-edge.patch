@@ -1,0 +1,15 @@
+# id: M02
+# class: spi edge
+# file: dut/EF_SPI/hdl/rtl/spi_master.v:118
+# description: MOSI shifts on the SCK edge the slave samples on instead of the opposite edge
+--- a/dut/EF_SPI/hdl/rtl/spi_master.v
++++ b/dut/EF_SPI/hdl/rtl/spi_master.v
+@@ -115,7 +115,7 @@
+       .resetb(resetb),
+       .datai(datai),
+       .sample(go && (state == IDLE_STATE)), // we condition on state so that if the user holds 'go' high, this will sample only at the start of the transfer
+-      .shift(pulse && !csb && (shift_count[0] == 1) && !stop),
++      .shift(pulse && !csb && (shift_count[0] == 0) && !stop),
+       .din(din));
+ 
+ `ifdef SYNC_RESET
