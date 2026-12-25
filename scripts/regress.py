@@ -9,13 +9,14 @@ there and it counts no UVM_ERROR and no UVM_FATAL. Everything else names the che
 import argparse
 import collections
 import concurrent.futures
-import json
 import os
 import pathlib
 import re
 import subprocess
 import sys
 import time
+
+import results
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MESSAGE = re.compile(r"^UVM_(ERROR|FATAL) (?!:).*?\[([^\]]+)\]", re.M)          # one report line
@@ -82,7 +83,7 @@ def main():
     ap.add_argument("--arg", action="append", default=[], help="extra simulator argument")
     args = ap.parse_args()
 
-    results = []
+    runs = []
     for r in run_all(args.bin, args.specs, args.logdir, args.jobs,
                      coverage=args.coverage, extra=args.arg):
         if args.show:
@@ -90,12 +91,13 @@ def main():
         fired = " ".join(f"{k}x{n}" for k, n in r["checks"].items())
         print(f"{'PASS' if r['passed'] else 'FAIL'} {r['test']:<22} seed {r['seed']:<4} "
               f"{r['seconds']:6.1f} s  {fired or r['log']}")
-        results.append(r)
-    failed = sum(not r["passed"] for r in results)
-    print(f"regress: {len(results)} runs, {failed} failed")
+        runs.append(r)
+    failed = sum(not r["passed"] for r in runs)
+    print(f"regress: {len(runs)} runs, {failed} failed")
     if args.json:
-        args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps({"runs": results}, indent=1) + "\n")
+        for r in runs:                        # a path on this machine says nothing in a result
+            r["log"] = pathlib.Path(r["log"]).name
+        results.write(args.json, {"runs": runs})
     return 1 if failed else 0
 
 
