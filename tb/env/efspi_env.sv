@@ -1,12 +1,15 @@
-// efspi_env: APB agent and the register model with an explicit predictor
+// efspi_env: both agents, the register model with an explicit predictor, and the scoreboard
 class efspi_env extends uvm_env;
   `uvm_component_utils(efspi_env)
 
   efspi_env_cfg                 cfg;
   apb_agent                     m_apb;
+  spi_agent                     m_spi;
   efspi                         ral;                      // generated: tb/ral/efspi_ral_pkg.sv
   apb_reg_adapter               adapter;
   uvm_reg_predictor #(apb_item) predictor;
+  efspi_scoreboard              sb;
+  efspi_vsequencer              vsqr;
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
@@ -17,9 +20,13 @@ class efspi_env extends uvm_env;
     if (!uvm_config_db#(efspi_env_cfg)::get(this, "", "cfg", cfg))
       `uvm_fatal("NOCFG", "efspi_env needs cfg in the config_db")
     uvm_config_db#(apb_agent_cfg)::set(this, "m_apb", "cfg", cfg.apb);
+    uvm_config_db#(spi_agent_cfg)::set(this, "m_spi", "cfg", cfg.spi);
     m_apb     = apb_agent::type_id::create("m_apb", this);
+    m_spi     = spi_agent::type_id::create("m_spi", this);
+    vsqr      = efspi_vsequencer::type_id::create("vsqr", this);
     adapter   = apb_reg_adapter::type_id::create("adapter");
     predictor = uvm_reg_predictor#(apb_item)::type_id::create("predictor", this);
+    if (cfg.has_scoreboard) sb = efspi_scoreboard::type_id::create("sb", this);
     ral = efspi::type_id::create("ral");
     ral.build();
     ral.lock_model();
@@ -32,5 +39,14 @@ class efspi_env extends uvm_env;
     predictor.map     = ral.default_map;
     predictor.adapter = adapter;
     m_apb.ap.connect(predictor.bus_in);
+    vsqr.cfg     = cfg;
+    vsqr.ral     = ral;
+    vsqr.spi_sqr = m_spi.sqr;
+    m_spi.frame_ap.connect(vsqr.frames.analysis_export);
+    if (cfg.has_scoreboard) begin
+      m_apb.ap.connect(sb.apb_imp);
+      m_spi.start_ap.connect(sb.start_imp);
+      m_spi.frame_ap.connect(sb.frame_imp);
+    end
   endfunction
 endclass
