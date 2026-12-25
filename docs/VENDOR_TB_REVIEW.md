@@ -36,26 +36,55 @@ rather than being a no-op. Both configurations pass, which is what settled the g
 docs/VPLAN.md. One seed per cell; nothing here is a multi-seed result.
 
 ## Architecture
-- Components and how they connect: 
-- What is generic (EF_UVM) and what is SPI-specific: 
+- Components and how they connect: a bus agent (APB, AHB-Lite or Wishbone) and an SPI agent each
+  feed the reference model and the scoreboard. The reference model sends its predictions to the
+  scoreboard, which compares three queue pairs: bus reads, IRQ edges, SPI bytes.
+- What is generic (EF_UVM) and what is SPI-specific: EF_UVM holds the bus agents, the register
+  model built from the YAML (`bus_regs.py`), scoreboard, base test and bus coverage. The SPI side
+  adds driver, monitor, reference model, coverage and sequences through factory overrides in
+  `spi_base_test` (`test_lib.py`).
 
 ## Stimulus
-- Sequences and what each one drives: 
-- Randomisation: what is random, what is fixed: 
+- Sequences and what each one drives: `configure_spi_seq` writes GCLK = 1 and one CFG value. The
+  tests then write TXDATA and read RXDATA (MISO_MOSI, spi_pr), write only (MOSI_stress, rx_dis), or
+  write 0x00 and read RXDATA in about 70 % of iterations (MISO_stress).
+- Registers never accessed by a sequence: IM, IC, MIS, RIS, both FIFO LEVEL, THRESHOLD and FLUSH.
+- Randomisation: data bytes, CFG (three of four modes, BUG-10) and, in spi_pr_test, PR from 2 to 9.
+  All other tests run at the reset value PR = 2. The data constraints exclude 0xff in both
+  directions (`data < (1 << 8) - 1`, `spi_item.py:21`).
+- One mode per run: CFG is written once. At seed 1 all five tests run mode 0.
+- MISO timing: the driver changes MISO on the sampling edge in modes 0, 2 and 3 (BUG-09).
 
 ## Checking
-- Reference model: what it predicts, from which source: 
-- Scoreboard: what is compared, what is not: 
+- Reference model: TX and RX FIFO contents as two queues of 16, and register values from the last
+  write. STATUS and RIS are passed through from the DUT (BUG-01), rx_en is ignored (BUG-02), and
+  `set_ris_reg` is an empty stub, so no interrupt is ever predicted.
+- Scoreboard: compares RXDATA and register reads, and MOSI and MISO bytes. The model's MISO is the
+  value the monitor saw, so RX errors are caught only through RXDATA reads. A test with fewer than
+  50 compares fails.
+- Protocol: the monitor checks the SCK period against PR rounded down to an even number
+  (`spi_monitor.py:101-103`), which matches the RTL and not the spec (SPEC_ISSUES SI-03).
 - Pass/fail criterion of a test: upstream greps the run log for `UVM TEST FAIL`, then for
   `UVM TEST PASSED`, and calls anything else unknown (`Makefile.test:55-64`). The `vvp` exit code
   is not part of the verdict, so `vendor_tb/run.sh` reports both and treats unknown as a failure.
 
 ## Coverage
-- Coverage model and what it samples: 
-- What it does not cover: 
+- Coverage model and what it samples: register reads and writes by value, IRQ edge x IM, MISO and
+  MOSI in three ranges, CPOL, CPHA, their cross, and PR in two ranges.
+- What it does not cover: FIFO level, thresholds, flush, STATUS flags, mode x data. The CPOL x CPHA
+  cross cannot be filled because mode 1 is never run.
 
 ## Gaps and risks for the kill-table comparison
-- 
+- One seed covers one mode. The kill table needs enough vendor seeds to reach the three modes it can
+  run, and has to list them, or mutants survive for lack of stimulus rather than lack of checking.
+- Mutants in interrupts, thresholds, flush, level registers and mode 1 are outside its stimulus. They
+  are reported as such, not as weak checking.
+- Mutants on the MISO sampling point may be hidden by BUG-09.
+- In the other direction, its monitor checks the SCK period on every transfer, so prescaler mutants
+  are a fair test of this repository's own SCK check.
+- A run stops at 3 UVM_ERROR (`base_test.py:74`), so error counts are not comparable; only killed or
+  survived is.
 
 ## Ideas worth reusing (method only, no code)
-- 
+- A minimum number of compares per test, so a run that checks nothing cannot pass.
+- An SCK period check in the monitor, independent of the data path.
