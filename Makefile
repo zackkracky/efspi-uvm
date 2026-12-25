@@ -31,6 +31,8 @@ N       ?= 20
 JOBS    ?= $(shell nproc)
 # A compile job of the UVM library needs up to 1 GB
 BUILD_JOBS ?= 6
+# Where regress, cov and killtable write their JSON; RESULTS=results needs a committed tree
+RESULTS ?= $(BUILD)/results
 SUITE   ?= hello_test:1 reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 \
            ctrl_test:1-3 bug05_test:1 bug06_test:1 bug08_test:1 random_test:1-$(N)
 
@@ -38,13 +40,13 @@ UVM_SRC   := $(UVM_HOME)/src/uvm_pkg.sv $(UVM_HOME)/src/dpi/uvm_dpi.cc
 # --vpi: the UVM DPI code needs it. --x-initial unique: power-up values are random per seed.
 # -O0: an optimised build of the UVM library costs more time than the tests save.
 SIM_FLAGS ?= --binary --timing --vpi --assert -j $(BUILD_JOBS) -Wno-fatal --x-initial unique \
-             --timescale 1ns/1ps -MAKEFLAGS OPT_FAST=-O0 -MAKEFLAGS OPT_SLOW=-O0 \
+             --timescale 1ns/1ps $(COV_FLAGS) -MAKEFLAGS OPT_FAST=-O0 -MAKEFLAGS OPT_SLOW=-O0 \
              -MAKEFLAGS OPT_GLOBAL=-O0
 SIM_DIR   ?= $(BUILD)/sim
 SIM_DEPS   = $(DUT_F) $(shell cat $(DUT_F)) $(shell find tb -name '*.sv' -o -name '*.f')
 export VERILATOR_SOLVER := $(SOLVER)
 
-.PHONY: help lint lint-dut lint-tb ral build sim regress vendor-tb repro repro-check dut-check \
+.PHONY: help lint lint-dut lint-tb ral build sim regress cov vendor-tb repro wave repro-check dut-check \
         mutants killtable report site clean distclean
 .DEFAULT_GOAL := help
 
@@ -96,9 +98,18 @@ $(SIM_DIR)/sim: $(SIM_DEPS)
 sim: build
 	@scripts/regress.py --bin $(SIM_DIR)/sim --show $(TEST):$(SEED)
 
-#> regress N=        run the whole suite in parallel, random_test with seeds 1..N
+#> regress N=        run the whole suite in parallel, random_test with seeds 1..N; writes regress.json
 regress: build
-	@scripts/regress.py --bin $(SIM_DIR)/sim --jobs $(JOBS) $(SUITE)
+	@scripts/regress.py --bin $(SIM_DIR)/sim --jobs $(JOBS) --json $(RESULTS)/regress.json $(SUITE)
+
+#> cov N=            same suite on a build with coverage; writes coverage.json
+# Power-up values are 0 here: random ones settle at time 0 and would count as toggles.
+cov:
+	@$(MAKE) --no-print-directory build SIM_DIR=$(BUILD)/simcov COV_FLAGS="--coverage tb/cov/coverage.vlt"
+	@mkdir -p $(BUILD)/covlogs && rm -f $(BUILD)/covlogs/*.dat
+	@scripts/regress.py --bin $(BUILD)/simcov/sim --logdir $(BUILD)/covlogs --jobs $(JOBS) --coverage \
+	  --arg +verilator+rand+reset+0 $(SUITE)
+	@scripts/coverage.py '$(BUILD)/covlogs/*.dat' --json $(RESULTS)/coverage.json
 
 #> vendor-tb TEST=   run the upstream cocotb/uvm-python testbench at its pinned commits
 vendor-tb: TEST := MISO_MOSI_test
@@ -111,7 +122,20 @@ repro:
 	@mkdir -p $(BUILD)/repro
 	iverilog -g2012 $(VTB_MACROS) -s dut_repro -o $(BUILD)/repro/repro.vvp \
 	  $$(cat $(DUT_F)) scripts/repro/dut_repro.sv
-	@for c in $(CASE); do vvp -n $(BUILD)/repro/repro.vvp +CASE=$$c || exit 1; done
+	@for c in $(CASE); do vvp -n $(BUILD)/repro/repro.vvp +CASE=$$c $(if $(VCD),+VCD=$(VCD)) || exit 1; done
+
+#> wave              redraw the annotated BUG-05 waveform in docs/img from the pr_min reproduction
+SRO := dut_repro.u_dut.instance_to_wrap.spi_master.sro[0]
+wave:
+	@$(MAKE) -s --no-print-directory repro CASE=pr_min VCD=$(BUILD)/repro/pr_min.vcd > /dev/null
+	scripts/waveform.py $(BUILD)/repro/pr_min.vcd docs/img/bug05-miso-one-bit-late.png \
+	  --window 6215ns:6395ns --signal dut_repro.pclk=PCLK --signal dut_repro.sclk=SCK \
+	  --signal dut_repro.miso=MISO --signal '$(SRO).dout_s=dout_s' --signal '$(SRO).shift=shift' \
+	  --signal '$(SRO).datao=datao' \
+	  --title "BUG-05: received data is one bit late (PR = 2, CPOL = 0, CPHA = 0, slave sends 0x96)" \
+	  --note "6246ns=The slave puts bit 6, a 0, on MISO after the falling edge of SCK" \
+	  --note "6255ns=SCK rises and bit 6 is due. datao shifts in dout_s, which still holds bit 7, a 1" \
+	  --note "6375ns=After eight bits datao is 0xCB instead of 0x96"
 
 #> repro-check       run every case and compare with the results the bug entries quote
 repro-check:

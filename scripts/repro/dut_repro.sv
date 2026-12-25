@@ -228,8 +228,12 @@ module dut_repro;
     $display("  TXDATA written with SS=0, enable=1: TX level afterwards %0d, edges with csb low %0d", rd, n_sample);
   endtask
 
-  string which;
+  string which, vcd;
   initial begin
+    if ($value$plusargs("VCD=%s", vcd)) begin             // for scripts/waveform.py
+      $dumpfile(vcd);
+      $dumpvars(0, dut_repro);
+    end
     if (!$value$plusargs("CASE=%s", which)) $fatal(1, "dut_repro: +CASE=<name> missing");
     $display("case %s", which);
     if (which == "sck_idle") begin                        // PR=4 keeps the prescaler bug out of the way
