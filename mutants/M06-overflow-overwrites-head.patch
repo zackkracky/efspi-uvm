@@ -1,0 +1,15 @@
+# id: M06
+# class: fifo full
+# file: dut/EF_IP_UTIL/hdl/ef_util_lib.v:198
+# description: memory write is not gated by full, so a write to a full FIFO corrupts the oldest entry
+--- a/dut/EF_IP_UTIL/hdl/ef_util_lib.v
++++ b/dut/EF_IP_UTIL/hdl/ef_util_lib.v
+@@ -195,7 +195,7 @@
+         end
+ 
+     assign rdata = array_reg[r_ptr_reg];   
+-    assign w_en = wr & ~full_reg;           
++    assign w_en = wr;           
+ 
+     //State Machine
+     always @ (posedge clk, negedge rst_n) begin 
