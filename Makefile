@@ -6,9 +6,12 @@ SHELL := /bin/bash
 TOOLS      ?= $(HOME)/tools
 VERILATOR  ?= $(TOOLS)/verilator-5.054/bin/verilator
 VCOV       ?= $(TOOLS)/verilator-5.054/bin/verilator_coverage
-UVM_HOME   ?= $(TOOLS)/src/uvm-verilator-org   # verilator/uvm 656f20d, IEEE 1800.2-2020
-VENV_RDL   ?= $(TOOLS)/venv-rdl                # peakrdl, peakrdl-uvm, systemrdl-compiler
-SOLVER     ?= $(TOOLS)/z3-5.3.3/bin/z3 --in    # constrained randomize() needs this set
+# No comments after a path below: make keeps the spaces before '#' as part of the value.
+# UVM_HOME: verilator/uvm 656f20d, IEEE 1800.2-2020. VENV_RDL: peakrdl, peakrdl-uvm.
+# SOLVER: constrained randomize() needs it.
+UVM_HOME   ?= $(TOOLS)/src/uvm-verilator-org
+VENV_RDL   ?= $(TOOLS)/venv-rdl
+SOLVER     ?= $(TOOLS)/z3-5.3.3/bin/z3 --in
 GENHTML    ?= genhtml
 
 BUILD   ?= build
@@ -22,6 +25,8 @@ VTB_MACROS  ?= -DCLKG_GENERIC
 DUT_TOP ?= EF_SPI_APB
 TB_F    ?= tb/tb.f
 TB_TOP  ?= tb_top
+RAL_OUT ?= tb/ral
+CASE    ?= sck_idle pr_min pr_odd rx_collision tx_full rx_full regs unspecified
 TEST    ?= hello_test
 SEED    ?= 1
 N       ?= 20
@@ -32,7 +37,7 @@ UVM_SRC   := $(UVM_HOME)/src/uvm_pkg.sv $(UVM_HOME)/src/dpi/uvm_dpi.cc
 # test was built with; --assert and --coverage are added by the targets that need them.
 SIM_FLAGS ?= --binary --timing --vpi --assert -j $(JOBS) -Wno-fatal
 
-.PHONY: help lint lint-dut lint-tb ral sim regress cov vendor-tb dut-check \
+.PHONY: help lint lint-dut lint-tb ral sim regress cov vendor-tb repro repro-check dut-check \
         mutants killtable report site clean distclean
 .DEFAULT_GOAL := help
 
@@ -59,8 +64,7 @@ lint-tb:
 
 #> ral               generate tb/ral from EF_SPI.yaml (PeakRDL)
 ral:
-	@test -x scripts/gen_ral.sh || { echo "make ral: scripts/gen_ral.sh not present (M1)"; exit 1; }
-	VENV_RDL=$(VENV_RDL) scripts/gen_ral.sh
+	VENV_RDL=$(VENV_RDL) scripts/gen_ral.sh $(RAL_OUT)
 
 #> sim TEST= SEED=   build and run one UVM test
 sim:
@@ -91,6 +95,20 @@ vendor-tb: TEST := MISO_MOSI_test
 vendor-tb:
 	@# VTB_MACROS= runs the upstream configuration instead of the gated one
 	vendor_tb/run.sh --test $(TEST) --seed $(SEED) --macros "$(VTB_MACROS)"
+
+#> repro CASE=       standalone reproductions of the logged DUT bugs (docs/BUG_LOG.md), on Icarus
+repro:
+	@mkdir -p $(BUILD)/repro
+	iverilog -g2012 $(VTB_MACROS) -s dut_repro -o $(BUILD)/repro/repro.vvp \
+	  $$(cat $(DUT_F)) scripts/repro/dut_repro.sv
+	@for c in $(CASE); do vvp -n $(BUILD)/repro/repro.vvp +CASE=$$c || exit 1; done
+
+#> repro-check       run every case and compare with the results the bug entries quote
+repro-check:
+	@mkdir -p $(BUILD)
+	@$(MAKE) -s --no-print-directory repro | grep '^  ' > $(BUILD)/repro-results.txt
+	diff scripts/repro/expected.txt $(BUILD)/repro-results.txt
+	@echo "repro-check: $$(wc -l < scripts/repro/expected.txt) results unchanged"
 
 #> dut-check         verify dut/ against the hashes in dut/UPSTREAM.md
 dut-check:
