@@ -1,0 +1,98 @@
+  cpol=0 cpha=0 pr=4 settled MOSI                expected a5  got a5        ok
+  cpol=0 cpha=0 pr=4 settled RXDATA              expected 96  got 96        ok
+  cpol=0 cpha=0 pr=4 settled sampling edges      expected 8  got 8        ok
+  cpol=0 cpha=0 pr=4  direct MOSI                expected a5  got a5        ok
+  cpol=0 cpha=0 pr=4  direct RXDATA              expected 96  got 2d  MISMATCH
+  cpol=0 cpha=0 pr=4  direct sampling edges      expected 8  got 8        ok
+  cpol=0 cpha=1 pr=4 settled MOSI                expected a5  got a5        ok
+  cpol=0 cpha=1 pr=4 settled RXDATA              expected 96  got 96        ok
+  cpol=0 cpha=1 pr=4 settled sampling edges      expected 8  got 8        ok
+  cpol=0 cpha=1 pr=4  direct MOSI                expected a5  got d2  MISMATCH
+  cpol=0 cpha=1 pr=4  direct RXDATA              expected 96  got 4b  MISMATCH
+  cpol=0 cpha=1 pr=4  direct sampling edges      expected 8  got 9  MISMATCH
+  cpol=1 cpha=0 pr=4  direct MOSI                expected a5  got a5        ok
+  cpol=1 cpha=0 pr=4  direct RXDATA              expected 96  got 96        ok
+  cpol=1 cpha=0 pr=4  direct sampling edges      expected 8  got 8        ok
+  cpol=1 cpha=1 pr=4  direct MOSI                expected a5  got a5        ok
+  cpol=1 cpha=1 pr=4  direct RXDATA              expected 96  got 96        ok
+  cpol=1 cpha=1 pr=4  direct sampling edges      expected 8  got 8        ok
+  cpol=0 cpha=0 pr=2 settled MOSI                expected a5  got a5        ok
+  cpol=0 cpha=0 pr=2 settled RXDATA              expected 96  got cb  MISMATCH
+  cpol=0 cpha=0 pr=2 settled sampling edges      expected 8  got 8        ok
+  cpol=0 cpha=0 pr=3 settled MOSI                expected a5  got a5        ok
+  cpol=0 cpha=0 pr=3 settled RXDATA              expected 96  got cb  MISMATCH
+  cpol=0 cpha=0 pr=3 settled sampling edges      expected 8  got 8        ok
+  cpol=0 cpha=0 pr=4 settled MOSI                expected a5  got a5        ok
+  cpol=0 cpha=0 pr=4 settled RXDATA              expected 96  got 96        ok
+  cpol=0 cpha=0 pr=4 settled sampling edges      expected 8  got 8        ok
+  cpol=0 cpha=0 pr=5 settled MOSI                expected a5  got a5        ok
+  cpol=0 cpha=0 pr=5 settled RXDATA              expected 96  got 96        ok
+  cpol=0 cpha=0 pr=5 settled sampling edges      expected 8  got 8        ok
+  cpol=1 cpha=0 pr=2 settled MOSI                expected a5  got a5        ok
+  cpol=1 cpha=0 pr=2 settled RXDATA              expected 96  got cb  MISMATCH
+  cpol=1 cpha=0 pr=2 settled sampling edges      expected 8  got 8        ok
+  cpol=1 cpha=0 pr=3 settled MOSI                expected a5  got a5        ok
+  cpol=1 cpha=0 pr=3 settled RXDATA              expected 96  got cb  MISMATCH
+  cpol=1 cpha=0 pr=3 settled sampling edges      expected 8  got 8        ok
+  cpol=1 cpha=0 pr=4 settled MOSI                expected a5  got a5        ok
+  cpol=1 cpha=0 pr=4 settled RXDATA              expected 96  got 96        ok
+  cpol=1 cpha=0 pr=4 settled sampling edges      expected 8  got 8        ok
+  cpol=1 cpha=0 pr=5 settled MOSI                expected a5  got a5        ok
+  cpol=1 cpha=0 pr=5 settled RXDATA              expected 96  got 96        ok
+  cpol=1 cpha=0 pr=5 settled sampling edges      expected 8  got 8        ok
+  cpol=0 cpha=1 pr=2 settled MOSI                expected a5  got a5        ok
+  cpol=0 cpha=1 pr=2 settled RXDATA              expected 96  got 4b  MISMATCH
+  cpol=0 cpha=1 pr=2 settled sampling edges      expected 8  got 8        ok
+  cpol=0 cpha=1 pr=3 settled MOSI                expected a5  got a5        ok
+  cpol=0 cpha=1 pr=3 settled RXDATA              expected 96  got 4b  MISMATCH
+  cpol=0 cpha=1 pr=3 settled sampling edges      expected 8  got 8        ok
+  cpol=0 cpha=1 pr=4 settled MOSI                expected a5  got a5        ok
+  cpol=0 cpha=1 pr=4 settled RXDATA              expected 96  got 96        ok
+  cpol=0 cpha=1 pr=4 settled sampling edges      expected 8  got 8        ok
+  cpol=0 cpha=1 pr=5 settled MOSI                expected a5  got a5        ok
+  cpol=0 cpha=1 pr=5 settled RXDATA              expected 96  got 96        ok
+  cpol=0 cpha=1 pr=5 settled sampling edges      expected 8  got 8        ok
+  cpol=1 cpha=1 pr=2 settled MOSI                expected a5  got a5        ok
+  cpol=1 cpha=1 pr=2 settled RXDATA              expected 96  got 4b  MISMATCH
+  cpol=1 cpha=1 pr=2 settled sampling edges      expected 8  got 8        ok
+  cpol=1 cpha=1 pr=3 settled MOSI                expected a5  got a5        ok
+  cpol=1 cpha=1 pr=3 settled RXDATA              expected 96  got 4b  MISMATCH
+  cpol=1 cpha=1 pr=3 settled sampling edges      expected 8  got 8        ok
+  cpol=1 cpha=1 pr=4 settled MOSI                expected a5  got a5        ok
+  cpol=1 cpha=1 pr=4 settled RXDATA              expected 96  got 96        ok
+  cpol=1 cpha=1 pr=4 settled sampling edges      expected 8  got 8        ok
+  cpol=1 cpha=1 pr=5 settled MOSI                expected a5  got a5        ok
+  cpol=1 cpha=1 pr=5 settled RXDATA              expected 96  got 96        ok
+  cpol=1 cpha=1 pr=5 settled sampling edges      expected 8  got 8        ok
+  PR=2: SCK period in clocks                     expected 2  got 2        ok
+  PR=3: SCK period in clocks                     expected 3  got 2  MISMATCH
+  PR=4: SCK period in clocks                     expected 4  got 4        ok
+  PR=5: SCK period in clocks                     expected 5  got 4  MISMATCH
+  PR=6: SCK period in clocks                     expected 6  got 6        ok
+  PR=7: SCK period in clocks                     expected 7  got 6  MISMATCH
+  PR=8: SCK period in clocks                     expected 8  got 8        ok
+  PR=9: SCK period in clocks                     expected 9  got 8  MISMATCH
+  80 read offsets, byte neither returned nor queued at 1 (last offset 32)
+  offsets that lose the byte                     expected 0  got 1  MISMATCH
+  15 queued: TX level                            expected f  got f        ok
+  15 queued: TX_B (level < 8)                    expected 0  got 0        ok
+  16 queued: TX_F                                expected 1  got 1        ok
+  16 queued: TX level                            expected 10  got 0  MISMATCH
+  16 queued: TX_B (level < 8)                    expected 0  got 1  MISMATCH
+  15 received: RX level                          expected f  got f        ok
+  15 received: RX_A (level > 8)                  expected 1  got 1        ok
+  16 received: RX_F                              expected 1  got 1        ok
+  16 received: RX level                          expected 10  got 0  MISMATCH
+  16 received: RX_A (level > 8)                  expected 1  got 0  MISMATCH
+  STATUS after reset (table: 0)                  expected 0  got 5  MISMATCH
+  RIS after reset (table: 0)                     expected 0  got 5  MISMATCH
+  CFG read back (mode w)                         expected 3  got 3        ok
+  TXDATA read (mode w, table: 0)                 expected 0  got deadbeef  MISMATCH
+  IC read (mode w, table: 0)                     expected 0  got deadbeef  MISMATCH
+  RIS after writing 3f (mode w)                  expected 5  got 5        ok
+  RIS.TXE after IC, TX still empty               expected 0  got 1  MISMATCH
+  STATUS.TX_E with a byte queued                 expected 0  got 0        ok
+  RIS.TXE with a byte queued                     expected 0  got 1  MISMATCH
+  RIS.TXE after IC, TX not empty                 expected 0  got 0        ok
+  TXDATA written with GCLK=0: TX_E 1, busy 0
+  TXDATA written with SS=0, enable=1: TX level afterwards 0, edges with csb low 0
