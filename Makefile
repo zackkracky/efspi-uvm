@@ -161,9 +161,13 @@ VENDOR_KILL ?= spi_pr_test:1-6 MOSI_stress_test:1-3 MISO_stress_test:1-3 MISO_MO
 killtable:
 	@scripts/mutate.py --own $(OWN_KILL) --vendor $(VENDOR_KILL) --jobs $(JOBS) --json $(RESULTS)/killtable.json
 
-#> report site       (M4)
-report site:
-	@echo "make $@: not yet (M4)"; exit 1
+#> report            fill the result tables in README.md and docs/REPORT.md from results/
+report:
+	@scripts/report.py
+
+#> site              build the results site in build/site/public
+site:
+	@scripts/site.py --out $(BUILD)/site/public
 
 #> clean             remove build output
 clean:
