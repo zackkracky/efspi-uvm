@@ -46,6 +46,8 @@ CPOL makes no difference. MOSI is correct in all 16 combinations. 0x96 shifted r
             datao <= { datao[DATA_WIDTH-2:0], dout_s };
 ```
 
+![dout_s is one clock behind MISO](../img/bug05-miso-one-bit-late.png)
+
 - The header of the same file says `'clk_divider' must be at least 4` (`spi_master.v:39`). That
   limit did not reach README.md, EF_SPI.yaml or EF_SPI.pdf, which all say 2.
 - `pr_min` gives 8 mismatches out of 48 checks, identical on Icarus Verilog 12.0 and Verilator
@@ -67,8 +69,8 @@ and REG-03.
 ## Resolution
 
 Nothing changes in `dut/`. The reference model follows the spec, so PR = 2 and 3 must show up as
-mismatches; regressions that need a clean RX path use PR >= 4 and cite this entry, and one directed
-test keeps PR = 2 as an expected failure. Worth filing upstream.
+mismatches; regressions that need a clean RX path use PR >= 4 and cite this entry, and `bug05_test`
+passes only while the fault is there. Worth filing upstream.
 
 ## Cross-references
 
