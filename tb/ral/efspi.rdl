@@ -1,0 +1,229 @@
+// EF_SPI register map, from EF_SPI.yaml v1.1.0
+addrmap efspi {
+  default regwidth = 32;
+  default accesswidth = 32;
+  littleendian = true;               // docs/TOOL_GAPS.md row 4
+
+  reg {
+    field {
+      desc = "RX Data register; the interface to the Receive FIFO.";
+      sw = r; hw = w;
+    } \value[7:0] = 8'h0;
+  } RXDATA @ 0x0000;
+  reg {
+    field {
+      desc = "TX Data register; ; the interface to the Receive FIFO.";
+      sw = w; hw = r;
+    } \value[7:0] = 8'h0;
+  } TXDATA @ 0x0004;
+  reg {
+    field {
+      desc = "SPI Clock Polarity.";
+      sw = rw; hw = r;
+    } \cpol[0:0] = 1'h0;
+    field {
+      desc = "SPI Clock Phase.";
+      sw = rw; hw = r;
+    } \cpha[1:1] = 1'h0;
+  } CFG @ 0x0008;
+  reg {
+    field {
+      desc = "Slave Select (Active High).";
+      sw = rw; hw = r;
+    } \SS[0:0] = 1'h0;
+    field {
+      desc = "enable spi master pulse generation";
+      sw = rw; hw = r;
+    } \enable[1:1] = 1'h0;
+    field {
+      desc = "enable storing bytes recieved from slave";
+      sw = rw; hw = r;
+    } \rx_en[2:2] = 1'h0;
+  } CTRL @ 0x000c;
+  reg {
+    field {
+      desc = "SPI clock Prescaler; should have a value >= 2. SPI Clock Frequency = System Clock / PR.";
+      sw = rw; hw = r;
+    } \value[7:0] = 8'h2;
+  } PR @ 0x0010;
+  reg {
+    field {
+      desc = "Transmit FIFO is Empty.";
+      sw = r; hw = w;
+    } \TX_E[0:0] = 1'h0;
+    field {
+      desc = "Transmit FIFO is Full.";
+      sw = r; hw = w;
+    } \TX_F[1:1] = 1'h0;
+    field {
+      desc = "Receive FIFO is Empty.";
+      sw = r; hw = w;
+    } \RX_E[2:2] = 1'h0;
+    field {
+      desc = "Receive FIFO is Full.";
+      sw = r; hw = w;
+    } \RX_F[3:3] = 1'h0;
+    field {
+      desc = "Transmit FIFO level is Below Threshold.";
+      sw = r; hw = w;
+    } \TX_B[4:4] = 1'h0;
+    field {
+      desc = "Receive FIFO level is Above Threshold.";
+      sw = r; hw = w;
+    } \RX_A[5:5] = 1'h0;
+    field {
+      desc = "spi busy flag.";
+      sw = r; hw = w;
+    } \busy[6:6] = 1'h0;
+    field {
+      desc = "spi done flag.";
+      sw = r; hw = w;
+    } \done[7:7] = 1'h0;
+  } STATUS @ 0x0014;
+  reg {
+    field {
+      desc = "RX_FIFO level";
+      sw = r; hw = w;
+    } \level[3:0] = 4'h0;
+  } RX_FIFO_LEVEL @ 0xfe00;
+  reg {
+    field {
+      desc = "RX_FIFO threshold";
+      sw = rw; hw = r;
+    } \threshold[3:0] = 4'h0;
+  } RX_FIFO_THRESHOLD @ 0xfe04;
+  reg {
+    field {
+      desc = "RX_FIFO flush";
+      sw = w; hw = r;
+    } \flush[0:0] = 1'h0;
+  } RX_FIFO_FLUSH @ 0xfe08;
+  reg {
+    field {
+      desc = "TX_FIFO level";
+      sw = r; hw = w;
+    } \level[3:0] = 4'h0;
+  } TX_FIFO_LEVEL @ 0xfe10;
+  reg {
+    field {
+      desc = "TX_FIFO threshold";
+      sw = rw; hw = r;
+    } \threshold[3:0] = 4'h0;
+  } TX_FIFO_THRESHOLD @ 0xfe14;
+  reg {
+    field {
+      desc = "TX_FIFO flush";
+      sw = w; hw = r;
+    } \flush[0:0] = 1'h0;
+  } TX_FIFO_FLUSH @ 0xfe18;
+  reg {
+    field {
+      desc = "Transmit FIFO is Empty.";
+      sw = rw; hw = r;
+    } \TXE[0:0] = 1'h0;
+    field {
+      desc = "Transmit FIFO is Full.";
+      sw = rw; hw = r;
+    } \TXF[1:1] = 1'h0;
+    field {
+      desc = "Receive FIFO is Empty.";
+      sw = rw; hw = r;
+    } \RXE[2:2] = 1'h0;
+    field {
+      desc = "Receive FIFO is Full.";
+      sw = rw; hw = r;
+    } \RXF[3:3] = 1'h0;
+    field {
+      desc = "Transmit FIFO level is Below Threshold.";
+      sw = rw; hw = r;
+    } \TXB[4:4] = 1'h0;
+    field {
+      desc = "Receive FIFO level is Above Threshold.";
+      sw = rw; hw = r;
+    } \RXA[5:5] = 1'h0;
+  } IM @ 0xff00;
+  reg {
+    field {
+      desc = "Transmit FIFO is Empty.";
+      sw = r; hw = w;
+    } \TXE[0:0] = 1'h0;
+    field {
+      desc = "Transmit FIFO is Full.";
+      sw = r; hw = w;
+    } \TXF[1:1] = 1'h0;
+    field {
+      desc = "Receive FIFO is Empty.";
+      sw = r; hw = w;
+    } \RXE[2:2] = 1'h0;
+    field {
+      desc = "Receive FIFO is Full.";
+      sw = r; hw = w;
+    } \RXF[3:3] = 1'h0;
+    field {
+      desc = "Transmit FIFO level is Below Threshold.";
+      sw = r; hw = w;
+    } \TXB[4:4] = 1'h0;
+    field {
+      desc = "Receive FIFO level is Above Threshold.";
+      sw = r; hw = w;
+    } \RXA[5:5] = 1'h0;
+  } MIS @ 0xff04;
+  reg {
+    field {
+      desc = "Transmit FIFO is Empty.";
+      sw = r; hw = w;
+    } \TXE[0:0] = 1'h0;
+    field {
+      desc = "Transmit FIFO is Full.";
+      sw = r; hw = w;
+    } \TXF[1:1] = 1'h0;
+    field {
+      desc = "Receive FIFO is Empty.";
+      sw = r; hw = w;
+    } \RXE[2:2] = 1'h0;
+    field {
+      desc = "Receive FIFO is Full.";
+      sw = r; hw = w;
+    } \RXF[3:3] = 1'h0;
+    field {
+      desc = "Transmit FIFO level is Below Threshold.";
+      sw = r; hw = w;
+    } \TXB[4:4] = 1'h0;
+    field {
+      desc = "Receive FIFO level is Above Threshold.";
+      sw = r; hw = w;
+    } \RXA[5:5] = 1'h0;
+  } RIS @ 0xff08;
+  reg {
+    field {
+      desc = "Transmit FIFO is Empty.";
+      sw = w; hw = r;
+    } \TXE[0:0] = 1'h0;
+    field {
+      desc = "Transmit FIFO is Full.";
+      sw = w; hw = r;
+    } \TXF[1:1] = 1'h0;
+    field {
+      desc = "Receive FIFO is Empty.";
+      sw = w; hw = r;
+    } \RXE[2:2] = 1'h0;
+    field {
+      desc = "Receive FIFO is Full.";
+      sw = w; hw = r;
+    } \RXF[3:3] = 1'h0;
+    field {
+      desc = "Transmit FIFO level is Below Threshold.";
+      sw = w; hw = r;
+    } \TXB[4:4] = 1'h0;
+    field {
+      desc = "Receive FIFO level is Above Threshold.";
+      sw = w; hw = r;
+    } \RXA[5:5] = 1'h0;
+  } IC @ 0xff0c;
+  reg {
+    field {
+      desc = "Gated clock enable; 1: enable clock, 0: disable clock";
+      sw = rw; hw = r;
+    } \gclk_enable[0:0] = 1'h0;
+  } GCLK @ 0xff10;
+};
