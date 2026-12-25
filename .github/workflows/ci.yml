@@ -30,7 +30,7 @@ jobs:
       - name: Vendored RTL matches its hashes
         run: make dut-check
 
-      # apt Verilator is enough for the RTL; the UVM testbench will need the pinned 5.054
+      # apt Verilator is enough for the RTL; the uvm job uses the pinned 5.054
       - name: Lint vendored RTL
         run: make lint-dut VERILATOR=verilator
 
@@ -39,3 +39,100 @@ jobs:
 
       - name: Register model generates
         run: make ral VENV_RDL="$PWD/build/venv-rdl" RAL_OUT=build/ral
+
+      - name: Tables in README and REPORT match results/
+        run: scripts/report.py --check
+
+  uvm:
+    name: uvm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60         # the first run builds Verilator from source
+    env:
+      VERILATOR_TAG: v5.054
+      VERILATOR_COMMIT: bbb60a403932a9f695cb6ff001ceb73de6ad9234
+      UVM_COMMIT: 656f20d087370a7c742e00188d20bbf30fa95339
+      Z3_ZIP: z3-5.3.3-x64-glibc-2.39
+      Z3_SHA256: d56f60b06f432f33de5810f7f1a384a339131f361e2d54d08ea83eea14326880
+      CCACHE_DIR: ${{ github.workspace }}/build/ccache
+      CCACHE_MAXSIZE: 500M
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            autoconf bison ccache flex g++ help2man libfl-dev libfl2 make perl python3 unzip zlib1g-dev
+
+      - name: Restore the pinned tools
+        id: tools
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/tools
+          key: tools-ubuntu-24.04-${{ env.VERILATOR_COMMIT }}-${{ env.UVM_COMMIT }}-${{ env.Z3_ZIP }}
+
+      # Installed where the Makefile looks by default (~/tools), so no path is overridden below
+      - name: Fetch Z3 and the UVM library
+        if: steps.tools.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/tools/src
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "https://github.com/Z3Prover/z3/releases/download/z3-5.3.3/$Z3_ZIP.zip"
+          echo "$Z3_SHA256  $Z3_ZIP.zip" | sha256sum -c
+          unzip -q "$Z3_ZIP.zip"
+          mv "$Z3_ZIP" ~/tools/z3-5.3.3
+          git init -q ~/tools/src/uvm-verilator-org
+          cd ~/tools/src/uvm-verilator-org
+          git fetch -q --depth 1 https://github.com/verilator/uvm.git "$UVM_COMMIT"
+          git checkout -q FETCH_HEAD
+
+      - name: Build Verilator
+        if: steps.tools.outputs.cache-hit != 'true'
+        run: |
+          cd "$RUNNER_TEMP"
+          git clone -q --depth 1 --branch "$VERILATOR_TAG" https://github.com/verilator/verilator.git
+          cd verilator
+          test "$(git rev-parse HEAD)" = "$VERILATOR_COMMIT"
+          autoconf
+          ./configure --prefix="$HOME/tools/verilator-5.054" --with-solver="$HOME/tools/z3-5.3.3/bin/z3 --in"
+          make -j"$(nproc)"
+          make install
+
+      - name: Save the pinned tools       # now, so a failing test does not cost another build
+        if: steps.tools.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/tools
+          key: ${{ steps.tools.outputs.cache-primary-key }}
+
+      - name: Tool versions
+        run: |
+          ~/tools/verilator-5.054/bin/verilator --version
+          ~/tools/z3-5.3.3/bin/z3 --version
+          git -C ~/tools/src/uvm-verilator-org rev-parse HEAD
+
+      - name: Compiler cache
+        uses: actions/cache@v6
+        with:
+          path: build/ccache
+          key: ccache-${{ env.VERILATOR_TAG }}-${{ hashFiles('Makefile', 'dut/**', 'tb/**') }}
+          restore-keys: ccache-${{ env.VERILATOR_TAG }}-
+
+      - name: Lint
+        run: make lint
+
+      - name: Frozen mutants match their hashes, apply and compile
+        run: make mutants
+
+      - name: Smoke regression
+        run: make regress SUITE="reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 irq_test:1 random_test:1-2"
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: uvm-logs
+          path: |
+            build/*.log
+            build/logs/
+          if-no-files-found: ignore
