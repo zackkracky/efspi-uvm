@@ -36,7 +36,7 @@ WIDTHEXPAND + 2 PINMISSING + 1 WIDTHTRUNC + 1 CASEINCOMPLETE.
 | Icarus Verilog | 12.0 (stable); apt 12.0-2build2 on the first host, 12.0-3 on the second | `/usr/bin/iverilog` | Vendor testbench |
 | lcov / genhtml | LCOV 2.0-1 (apt 2.0-4ubuntu2) on the first host; not installed on the second | `/usr/bin` | Code coverage HTML |
 | Verilator (apt) | 5.020 on the first host, 5.032 on the second | `/usr/bin/verilator` | Lint cross-check only; the two apt versions are not interchangeable as a baseline |
-| Verible | not installed on either host | - | Open: record the version on first use |
+| Verible | v0.0-4318-g18044dc8 on the second host | `~/tools/verible-v0.0-4318` | Advisory style lint, not part of `make lint` |
 | Docker | not installed on either host | - | Not used; the vendor testbench runs natively |
 
 ## Python virtual environments
@@ -108,9 +108,6 @@ numactl, perl-doc. The apt `verilator` package is optional and is only a lint cr
 
 The archive unpacks to a top directory `z3-5.3.3-x64-glibc-2.39/` (checked with `unzip -l`).
 The glibc-2.39 build runs unchanged on glibc 2.43.
-
-Unverified: the download URL below follows the GitHub release pattern; it was not recorded. The
-sha256 check settles it.
 
 ```bash
 mkdir -p ~/tools/dl/z3-5.3.3 && cd ~/tools/dl/z3-5.3.3
@@ -210,4 +207,10 @@ longer needed.
 
 ### 7. Verible
 
-Not installed on either host. Install it when the lint flow needs it and record the version here.
+Release archive v0.0-4318-g18044dc8, unpacked to `~/tools/verible-v0.0-4318`. The two settings match
+the style of this repository; the formatter is not used, it undoes the alignment.
+
+```bash
+~/tools/verible-v0.0-4318/bin/verible-verilog-lint \
+  --rules=line-length=length:110,-parameter-name-style $(find tb -name '*.sv' -not -path 'tb/ral/*')
+```

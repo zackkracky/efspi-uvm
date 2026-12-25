@@ -5,14 +5,12 @@ SHELL := /bin/bash
 
 TOOLS      ?= $(HOME)/tools
 VERILATOR  ?= $(TOOLS)/verilator-5.054/bin/verilator
-VCOV       ?= $(TOOLS)/verilator-5.054/bin/verilator_coverage
 # No comments after a path below: make keeps the spaces before '#' as part of the value.
 # UVM_HOME: verilator/uvm 656f20d, IEEE 1800.2-2020. VENV_RDL: peakrdl, peakrdl-uvm.
 # SOLVER: constrained randomize() needs it.
 UVM_HOME   ?= $(TOOLS)/src/uvm-verilator-org
 VENV_RDL   ?= $(TOOLS)/venv-rdl
 SOLVER     ?= $(TOOLS)/z3-5.3.3/bin/z3 --in
-GENHTML    ?= genhtml
 
 BUILD   ?= build
 DUT_F   ?= dut/rtl.f
@@ -33,6 +31,8 @@ N       ?= 20
 JOBS    ?= $(shell nproc)
 # A compile job of the UVM library needs up to 1 GB
 BUILD_JOBS ?= 6
+SUITE   ?= hello_test:1 reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 \
+           ctrl_test:1-3 bug05_test:1 bug06_test:1 bug08_test:1 random_test:1-$(N)
 
 UVM_SRC   := $(UVM_HOME)/src/uvm_pkg.sv $(UVM_HOME)/src/dpi/uvm_dpi.cc
 # --vpi: the UVM DPI code needs it. --x-initial unique: power-up values are random per seed.
@@ -44,7 +44,7 @@ SIM_DIR   ?= $(BUILD)/sim
 SIM_DEPS   = $(DUT_F) $(shell cat $(DUT_F)) $(shell find tb -name '*.sv' -o -name '*.f')
 export VERILATOR_SOLVER := $(SOLVER)
 
-.PHONY: help lint lint-dut lint-tb ral build sim regress cov vendor-tb repro repro-check dut-check \
+.PHONY: help lint lint-dut lint-tb ral build sim regress vendor-tb repro repro-check dut-check \
         mutants killtable report site clean distclean
 .DEFAULT_GOAL := help
 
@@ -96,17 +96,9 @@ $(SIM_DIR)/sim: $(SIM_DEPS)
 sim: build
 	@scripts/regress.py --bin $(SIM_DIR)/sim --show $(TEST):$(SEED)
 
-#> regress N= TEST=  run TEST over seeds 1..N, in parallel
+#> regress N=        run the whole suite in parallel, random_test with seeds 1..N
 regress: build
-	@scripts/regress.py --bin $(SIM_DIR)/sim --jobs $(JOBS) $(TEST):1-$(N)
-
-#> cov               merge coverage.dat files and report code coverage
-cov:
-	@ls $(BUILD)/obj_*/coverage.dat >/dev/null 2>&1 || \
-	  { echo "make cov: no coverage.dat under $(BUILD) (run make regress first)"; exit 1; }
-	$(VCOV) --write $(BUILD)/coverage-merged.dat $(BUILD)/obj_*/coverage.dat
-	$(VCOV) --annotate $(BUILD)/annotated $(BUILD)/coverage-merged.dat
-	@command -v $(GENHTML) >/dev/null || echo "cov: $(GENHTML) not installed, HTML skipped"
+	@scripts/regress.py --bin $(SIM_DIR)/sim --jobs $(JOBS) $(SUITE)
 
 #> vendor-tb TEST=   run the upstream cocotb/uvm-python testbench at its pinned commits
 vendor-tb: TEST := MISO_MOSI_test
