@@ -1,0 +1,15 @@
+# id: M03
+# class: bit order
+# file: dut/EF_SPI/hdl/rtl/spi_master.v:244
+# description: received bits enter at the MSB end, so RX bytes are stored LSB first
+--- a/dut/EF_SPI/hdl/rtl/spi_master.v
++++ b/dut/EF_SPI/hdl/rtl/spi_master.v
+@@ -241,7 +241,7 @@
+       end else begin
+          dout_s <= dout;
+          if(shift) begin
+-            datao <= { datao[DATA_WIDTH-2:0], dout_s };
++            datao <= { dout_s, datao[DATA_WIDTH-1:1] };
+          end
+       end
+    end

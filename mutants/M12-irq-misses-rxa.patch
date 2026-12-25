@@ -1,0 +1,15 @@
+# id: M12
+# class: interrupt line
+# file: dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:232
+# description: IRQ reduction stops at bit 4, so RXA shows in MIS but never raises the line
+--- a/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
++++ b/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
+@@ -229,7 +229,7 @@
+       end
+     end
+ 
+-  assign IRQ = |MIS_REG;
++  assign IRQ = |MIS_REG[4:0];
+ 
+   EF_SPI #(
+       .CDW(CDW),

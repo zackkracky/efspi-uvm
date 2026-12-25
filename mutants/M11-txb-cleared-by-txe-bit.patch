@@ -1,0 +1,15 @@
+# id: M11
+# class: interrupt clear
+# file: dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:223
+# description: TXB flag is cleared by IC bit 0 (TXE) instead of its own bit 4
+--- a/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
++++ b/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
+@@ -220,7 +220,7 @@
+         else if (RXF[_i_-3] == 1'b1) RIS_REG[_i_] <= 1'b1;
+       end
+       for (_i_ = 4; _i_ < 5; _i_ = _i_ + 1) begin
+-        if (IC_REG[_i_]) RIS_REG[_i_] <= 1'b0;
++        if (IC_REG[_i_-4]) RIS_REG[_i_] <= 1'b0;
+         else if (TXB[_i_-4] == 1'b1) RIS_REG[_i_] <= 1'b1;
+       end
+       for (_i_ = 5; _i_ < 6; _i_ = _i_ + 1) begin

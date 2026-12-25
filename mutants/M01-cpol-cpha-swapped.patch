@@ -1,0 +1,17 @@
+# id: M01
+# class: spi mode
+# file: dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:111
+# description: CFG bit 0 drives CPHA and bit 1 drives CPOL, so modes 1 and 2 are exchanged
+--- a/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
++++ b/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
+@@ -108,8 +108,8 @@
+   wire [  8-1:0] RXDATA_WIRE;
+ 
+   reg  [    1:0] CFG_REG;
+-  assign CPOL = CFG_REG[0 : 0];
+-  assign CPHA = CFG_REG[1 : 1];
++  assign CPOL = CFG_REG[1 : 1];
++  assign CPHA = CFG_REG[0 : 0];
+   always @(posedge PCLK or negedge PRESETn)
+     if (~PRESETn) CFG_REG <= 0;
+     else if (apb_we & (PADDR[16-1:0] == CFG_REG_OFFSET)) CFG_REG <= PWDATA[2-1:0];

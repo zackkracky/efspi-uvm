@@ -1,0 +1,15 @@
+# id: M04
+# class: shift count
+# file: dut/EF_SPI/hdl/rtl/spi_master.v:178
+# description: SCK is not stopped after 8 bits when CPHA = 1, so a ninth pulse follows every byte
+--- a/dut/EF_SPI/hdl/rtl/spi_master.v
++++ b/dut/EF_SPI/hdl/rtl/spi_master.v
+@@ -175,7 +175,7 @@
+ 
+          // generate sclk
+          if(pulse) begin
+-            if((CPHA==1 && state==RUN_STATE && !stop) ||
++            if((CPHA==1 && state==RUN_STATE) ||
+                (CPHA==0 && !csb && !stop)) begin
+                sclk <= !sclk;
+             end else begin

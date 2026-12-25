@@ -1,0 +1,15 @@
+# id: M15
+# class: rx enable
+# file: dut/EF_SPI/hdl/rtl/EF_SPI.v:75
+# description: received bytes are stored whatever CTRL.rx_en is
+--- a/dut/EF_SPI/hdl/rtl/EF_SPI.v
++++ b/dut/EF_SPI/hdl/rtl/EF_SPI.v
+@@ -72,7 +72,7 @@
+     
+     // RX Side
+     wire        done_pe;
+-    wire        rx_wr       = rx_en & done_pe;
++    wire        rx_wr       = done_pe;
+     wire        rx_rd       = rd;
+     //wire        rx_empty;
+     wire [7:0]  f_datao;
