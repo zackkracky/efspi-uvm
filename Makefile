@@ -33,11 +33,16 @@ N       ?= 20
 JOBS    ?= $(shell nproc)
 
 UVM_SRC   := $(UVM_HOME)/src/uvm_pkg.sv $(UVM_HOME)/src/dpi/uvm_dpi.cc
-# --binary --timing --vpi with uvm_pkg.sv + uvm_dpi.cc is the combination the UVM hello
-# test was built with; --assert and --coverage are added by the targets that need them.
-SIM_FLAGS ?= --binary --timing --vpi --assert -j $(JOBS) -Wno-fatal
+# --vpi: the UVM DPI code needs it. --x-initial unique: power-up values are random per seed.
+# -O0: compiling the UVM library takes a minute, running a test takes well under a second.
+SIM_FLAGS ?= --binary --timing --vpi --assert -j $(JOBS) -Wno-fatal --x-initial unique \
+             --timescale 1ns/1ps -MAKEFLAGS OPT_FAST=-O0 -MAKEFLAGS OPT_SLOW=-O0 \
+             -MAKEFLAGS OPT_GLOBAL=-O0
+SIM_DIR   ?= $(BUILD)/sim
+SIM_DEPS   = $(DUT_F) $(shell cat $(DUT_F)) $(shell find tb -name '*.sv' -o -name '*.f')
+export VERILATOR_SOLVER := $(SOLVER)
 
-.PHONY: help lint lint-dut lint-tb ral sim regress cov vendor-tb repro repro-check dut-check \
+.PHONY: help lint lint-dut lint-tb ral build sim regress cov vendor-tb repro repro-check dut-check \
         mutants killtable report site clean distclean
 .DEFAULT_GOAL := help
 
@@ -58,29 +63,37 @@ lint-dut:
 	  "$$(grep -c '^%Error'   $(BUILD)/lint-dut.log)" "$(BUILD)/lint-dut.log"
 
 lint-tb:
-	@if [ ! -f $(TB_F) ]; then echo "lint tb: $(TB_F) not present yet"; exit 0; fi; \
-	 $(VERILATOR) --lint-only -Wall --timing --top-module $(TB_TOP) $(DUT_DEFINES) \
-	   +incdir+$(UVM_HOME)/src $(UVM_HOME)/src/uvm_pkg.sv -f $(DUT_F) -f $(TB_F)
+	@mkdir -p $(BUILD)
+	@# The DUT and UVM sources compile in the same run, so warnings are judged by path:
+	@# one in tb/ is fatal, one in third-party code is not ours to fix.
+	@$(VERILATOR) --lint-only -Wall -Wno-fatal --timing --timescale 1ns/1ps $(DUT_DEFINES) \
+	  --top-module $(TB_TOP) +incdir+$(UVM_HOME)/src $(UVM_HOME)/src/uvm_pkg.sv \
+	  -f $(DUT_F) -f $(TB_F) > $(BUILD)/lint-tb.log 2>&1 \
+	  || { grep -A4 '^%Error' $(BUILD)/lint-tb.log; exit 1; }
+	@! grep -A4 -E '^%Warning-[A-Z0-9]+: tb/' $(BUILD)/lint-tb.log
+	@echo "lint tb: 0 warnings in tb/ ($(BUILD)/lint-tb.log)"
 
 #> ral               generate tb/ral from EF_SPI.yaml (PeakRDL)
 ral:
 	VENV_RDL=$(VENV_RDL) scripts/gen_ral.sh $(RAL_OUT)
 
-#> sim TEST= SEED=   build and run one UVM test
-sim:
-	@test -f $(TB_F) || { echo "make sim: tb/ not present (ticket f)"; exit 1; }
-	@mkdir -p $(BUILD)
-	VERILATOR_SOLVER="$(SOLVER)" $(VERILATOR) $(SIM_FLAGS) $(DUT_DEFINES) \
-	  --Mdir $(BUILD)/obj_$(TEST) -o sim --top-module $(TB_TOP) \
-	  +incdir+$(UVM_HOME)/src $(UVM_SRC) -f $(DUT_F) -f $(TB_F)
-	cd $(BUILD)/obj_$(TEST) && VERILATOR_SOLVER="$(SOLVER)" \
-	  ./sim +UVM_TESTNAME=$(TEST) +verilator+seed+$(SEED) 2>&1 | tee ../$(TEST)-$(SEED).log
+#> build             compile the testbench once; every test and seed runs from this binary
+build: $(SIM_DIR)/sim
 
-#> regress N= TEST=  run TEST over seeds 1..N
-regress:
-	@for s in $$(seq 1 $(N)); do \
-	   $(MAKE) --no-print-directory sim TEST=$(TEST) SEED=$$s || exit 1; \
-	 done
+$(SIM_DIR)/sim: $(SIM_DEPS)
+	@mkdir -p $(BUILD)
+	@echo "build: $(SIM_DIR) (log: $(SIM_DIR).log)"
+	@$(VERILATOR) $(SIM_FLAGS) $(DUT_DEFINES) --Mdir $(SIM_DIR) -o sim --top-module $(TB_TOP) \
+	  +incdir+$(UVM_HOME)/src $(UVM_SRC) -f $(DUT_F) -f $(TB_F) > $(SIM_DIR).log 2>&1 \
+	  || { grep -A4 -E '^%Error|error:' $(SIM_DIR).log | head -40; exit 1; }
+
+#> sim TEST= SEED=   run one UVM test and print its log
+sim: build
+	@scripts/regress.py --bin $(SIM_DIR)/sim --show $(TEST):$(SEED)
+
+#> regress N= TEST=  run TEST over seeds 1..N, in parallel
+regress: build
+	@scripts/regress.py --bin $(SIM_DIR)/sim --jobs $(JOBS) $(TEST):1-$(N)
 
 #> cov               merge coverage.dat files and report code coverage
 cov:
