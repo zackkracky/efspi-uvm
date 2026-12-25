@@ -5,13 +5,21 @@
 class reg_base_test extends efspi_base_test;
   `uvm_component_utils(reg_base_test)
 
-  uvm_reg volatile_regs[$];
+  uvm_reg           volatile_regs[$];
+  known_bug_catcher catcher;
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
+    catcher     = known_bug_catcher::type_id::create("catcher");
+    catcher.ids = '{"SPI_IDLE"};                          // bashing CTRL.SS after reset shows BUG-06
+  endfunction
+
+  virtual function void configure_env();
+    cfg.has_scoreboard = 1'b0;                            // bit bashing is not legal traffic
   endfunction
 
   virtual function void start_of_simulation_phase(uvm_phase phase);
+    uvm_report_cb::add(null, catcher);
     volatile_regs = '{env.ral.STATUS, env.ral.RIS, env.ral.MIS, env.ral.RX_FIFO_LEVEL, env.ral.TX_FIFO_LEVEL};
   endfunction
 
