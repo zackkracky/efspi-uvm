@@ -58,7 +58,8 @@ lose a byte with no flag set. VPLAN SPI-02 and FIFO-01.
 ## Resolution
 
 Nothing changes in `dut/`. Random traffic checks RX_E before reading, so the scoreboard stays exact;
-a directed test covers the collision as an expected failure.
+`bug08_test` sweeps the read over 31 offsets and passes only while a byte is lost. It loses one or two:
+the prescaler runs freely, so the arrival moves by a clock from byte to byte.
 
 ## Cross-references
 

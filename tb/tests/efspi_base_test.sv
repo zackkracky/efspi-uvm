@@ -18,13 +18,23 @@ class efspi_base_test extends uvm_test;
     cfg = efspi_env_cfg::type_id::create("cfg");
     if (!uvm_config_db#(virtual apb_if)::get(this, "", "apb_vif", cfg.apb.vif))
       `uvm_fatal("NOVIF", "apb_vif missing from the config_db")
+    if (!uvm_config_db#(virtual spi_if)::get(this, "", "spi_vif", cfg.spi.vif))
+      `uvm_fatal("NOVIF", "spi_vif missing from the config_db")
+    configure_env();
     uvm_config_db#(efspi_env_cfg)::set(this, "env", "cfg", cfg);
     env = efspi_env::type_id::create("env", this);
   endfunction
 
+  virtual function void configure_env();                  // hook: change cfg before the environment is built
+  endfunction
+
   virtual task run_phase(uvm_phase phase);
+    spi_slave_seq slave = spi_slave_seq::type_id::create("slave");
     phase.raise_objection(this);
     phase.phase_done.set_drain_time(this, DRAIN);
+    fork
+      slave.start(env.m_spi.sqr);                         // endless: ends with the phase
+    join_none
     body();
     phase.drop_objection(this);
   endtask
