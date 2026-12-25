@@ -148,8 +148,21 @@ repro-check:
 dut-check:
 	scripts/vendor.sh --check dut
 
-#> mutants killtable report site   (M4)
-mutants killtable report site:
+#> mutants           check the frozen mutants: hashes, clean apply, compile
+mutants:
+	@scripts/mutate.py --check
+
+# Without the bugNN tests: they fail when a documented bug disappears, which is not a check of the design.
+# A vendor test uses one SPI mode per seed: seeds 1, 2 and 3 give the three modes it can run.
+OWN_KILL    ?= $(filter-out hello% bug%,$(SUITE))
+VENDOR_KILL ?= spi_pr_test:1-6 MOSI_stress_test:1-3 MISO_stress_test:1-3 MISO_MOSI_test:1-3 spi_rx_dis_test:1-3
+
+#> killtable         run both testbenches on every mutant; writes killtable.json to RESULTS
+killtable:
+	@scripts/mutate.py --own $(OWN_KILL) --vendor $(VENDOR_KILL) --jobs $(JOBS) --json $(RESULTS)/killtable.json
+
+#> report site       (M4)
+report site:
 	@echo "make $@: not yet (M4)"; exit 1
 
 #> clean             remove build output

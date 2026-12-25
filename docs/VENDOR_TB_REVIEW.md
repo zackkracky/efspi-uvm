@@ -75,8 +75,9 @@ docs/VPLAN.md. One seed per cell; nothing here is a multi-seed result.
   cross cannot be filled because mode 1 is never run.
 
 ## Gaps and risks for the kill-table comparison
-- One seed covers one mode. The kill table needs enough vendor seeds to reach the three modes it can
-  run, and has to list them, or mutants survive for lack of stimulus rather than lack of checking.
+- One seed covers one mode. In all five tests seed 1 writes CFG = 0, seed 2 writes 1 and seed 3 writes 3,
+  so the kill table runs seeds 1 to 3 of every test, and 1 to 6 of `spi_pr_test`, which also picks PR.
+  All 60 runs of seeds 1 to 12 pass on the unmodified design with `CLKG_GENERIC`.
 - Mutants in interrupts, thresholds, flush, level registers and mode 1 are outside its stimulus. They
   are reported as such, not as weak checking.
 - Mutants on the MISO sampling point may be hidden by BUG-09.
