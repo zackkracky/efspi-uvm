@@ -1,0 +1,8 @@
+# Versions chosen to match the efabless/dv:cocotb image the upstream flow uses
+# (image last_updated 2025-02-18, digest sha256:4d18b0f3...5f7; not inspected here).
+cocotb==1.9.2
+uvm-python==0.4.0
+cocotb-coverage==1.2.0
+cocotb-bus==0.2.1
+tabulate==0.9.0          # imported by EF_UVM/ip_logger.py:12, listed nowhere upstream
+PyYAML==6.0.4
