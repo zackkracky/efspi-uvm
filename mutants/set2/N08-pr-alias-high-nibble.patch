@@ -1,0 +1,15 @@
+# id: N08
+# class: register decode
+# file: dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:129
+# description: address bits 15 to 12 are ignored for PR, so a write to 0x1010 changes it
+--- a/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
++++ b/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
+@@ -126,7 +126,7 @@
+   assign clk_divider = PR_REG;
+   always @(posedge PCLK or negedge PRESETn)
+     if (~PRESETn) PR_REG <= 'h2;
+-    else if (apb_we & (PADDR[16-1:0] == PR_REG_OFFSET)) PR_REG <= PWDATA[CDW-1:0];
++    else if (apb_we & (PADDR[12-1:0] == PR_REG_OFFSET[12-1:0])) PR_REG <= PWDATA[CDW-1:0];
+ 
+   wire [8-1:0] STATUS_WIRE;
+   assign STATUS_WIRE[0 : 0] = tx_empty;

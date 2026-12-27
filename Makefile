@@ -47,7 +47,7 @@ SIM_DEPS   = $(DUT_F) $(shell cat $(DUT_F)) $(shell find tb -name '*.sv' -o -nam
 export VERILATOR_SOLVER := $(SOLVER)
 
 .PHONY: help lint lint-dut lint-tb ral build sim regress cov vendor-tb repro wave repro-check dut-check \
-        mutants killtable report site clean distclean
+        mutants killtable killtable2 report site clean distclean
 .DEFAULT_GOAL := help
 
 help:
@@ -151,6 +151,7 @@ dut-check:
 #> mutants           check the frozen mutants: hashes, clean apply, compile
 mutants:
 	@scripts/mutate.py --check
+	@scripts/mutate.py --set mutants/set2 --check
 
 # Without the bugNN tests: they fail when a documented bug disappears, which is not a check of the design.
 # A vendor test uses one SPI mode per seed: seeds 1, 2 and 3 give the three modes it can run.
@@ -160,6 +161,11 @@ VENDOR_KILL ?= spi_pr_test:1-6 MOSI_stress_test:1-3 MISO_stress_test:1-3 MISO_MO
 #> killtable         run both testbenches on every mutant; writes killtable.json to RESULTS
 killtable:
 	@scripts/mutate.py --own $(OWN_KILL) --vendor $(VENDOR_KILL) --jobs $(JOBS) --json $(RESULTS)/killtable.json
+
+#> killtable2        the same for the second set, mutants/set2; writes killtable2.json
+killtable2:
+	@scripts/mutate.py --set mutants/set2 --own $(OWN_KILL) --vendor $(VENDOR_KILL) --jobs $(JOBS) \
+	  --json $(RESULTS)/killtable2.json
 
 #> report            fill the result tables in README.md and docs/REPORT.md from results/
 report:

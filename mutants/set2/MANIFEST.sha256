@@ -1,0 +1,12 @@
+bbb1ff61a33178fafd3672bee0337b1e57d6d72370fffe320c99821f3ec369a7  mutants/set2/N01-irq-only-during-transfer.patch
+dd8dfbbb741a4bec7b6394b7486b9933047781cc26cf6fe4359921b82ab190e4  mutants/set2/N02-irq-waits-for-transfer.patch
+10622469da5bba7fe0231826e8acac848818fbbb1c4a7d952b673f2808c8fcc3  mutants/set2/N03-csb-low-without-ss.patch
+9ecf392212976bcc1a71c5e78b9432561a889a84fe6b62da14875ce85e12adcb  mutants/set2/N04-csb-needs-enable.patch
+5d9e2b979ef7d10f9c2832a8f961a8cf05a2b566ffaf2dd885d1cf987b818b9a  mutants/set2/N05-mosi-glitch-after-sampling.patch
+ebf0555b1f1e2382f482a69fdb45743d9d44bacfaef20058b00c307364a0d868  mutants/set2/N06-mosi-shifts-early.patch
+cd667a720d7b02917b86c450f4422e0218f97d3232202bc839f4ac58675fb08c  mutants/set2/N07-ctrl-alias-bit-5.patch
+e5459eb1195e6cc2abdd517dfd1a5cbef4f19ca19581f314b7f2bb671a440c7b  mutants/set2/N08-pr-alias-high-nibble.patch
+b5a209b208055f59a154a2b76452409de696c62d85b54e79080b72785024a3bc  mutants/set2/N09-im-not-reset.patch
+0240318ee81aaac1564cd7c3c7958d52f1d12a40581681e135db5c3613aee0bb  mutants/set2/N10-fifo-level-not-reset.patch
+edffa670cc0d9aee5c9d71d7a5c6fec7f756a8fcf50c7ef4bec14e101624fc7a  mutants/set2/N11-rx-garbage-at-pr-2-3.patch
+5e86d764e0add644a5ce534ed3b41fb5216b6a06f97628d48f97b4a98ce307e7  mutants/set2/N12-rx-two-bits-late-at-pr-2-3.patch

@@ -1,0 +1,19 @@
+# id: N02
+# class: interrupt line
+# file: dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:232
+# description: IRQ follows the flags only when a transfer starts
+--- a/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
++++ b/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
+@@ -229,7 +229,11 @@
+       end
+     end
+ 
+-  assign IRQ = |MIS_REG;
++  reg irq_q;
++  always @(posedge PCLK or negedge PRESETn)
++    if (~PRESETn) irq_q <= 1'b0;
++    else if (PSEL) irq_q <= |MIS_REG;
++  assign IRQ = irq_q;
+ 
+   EF_SPI #(
+       .CDW(CDW),

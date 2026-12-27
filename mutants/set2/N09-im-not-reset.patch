@@ -1,0 +1,23 @@
+# id: N09
+# class: reset during use
+# file: dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:182
+# description: IM is 0 at power-up, but PRESETn does not clear it
+--- a/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
++++ b/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
+@@ -179,14 +179,13 @@
+     if (~PRESETn) GCLK_REG <= 0;
+     else if (apb_we & (PADDR[16-1:0] == GCLK_REG_OFFSET)) GCLK_REG <= PWDATA[1-1:0];
+ 
+-  reg  [  5:0] IM_REG;
++  reg  [  5:0] IM_REG = 6'd0;
+   reg  [  5:0] IC_REG;
+   reg  [  5:0] RIS_REG;
+ 
+   wire [6-1:0] MIS_REG = RIS_REG & IM_REG;
+   always @(posedge PCLK or negedge PRESETn)
+-    if (~PRESETn) IM_REG <= 0;
+-    else if (apb_we & (PADDR[16-1:0] == IM_REG_OFFSET)) IM_REG <= PWDATA[6-1:0];
++    if (apb_we & (PADDR[16-1:0] == IM_REG_OFFSET)) IM_REG <= PWDATA[6-1:0];
+   always @(posedge PCLK or negedge PRESETn)
+     if (~PRESETn) IC_REG <= 6'b0;
+     else if (apb_we & (PADDR[16-1:0] == IC_REG_OFFSET)) IC_REG <= PWDATA[6-1:0];

@@ -1,0 +1,15 @@
+# id: N01
+# class: interrupt line
+# file: dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:232
+# description: IRQ is high only while PSEL is high
+--- a/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
++++ b/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
+@@ -229,7 +229,7 @@
+       end
+     end
+ 
+-  assign IRQ = |MIS_REG;
++  assign IRQ = |MIS_REG & PSEL;
+ 
+   EF_SPI #(
+       .CDW(CDW),
