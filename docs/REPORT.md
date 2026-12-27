@@ -154,6 +154,24 @@ The vendor sequences never access the interrupt, threshold and flush registers, 
 - Only one parameter set was verified: an 8-bit prescaler and 16-entry FIFOs.
 - Error injection, crosses of clock divider and mode, and gate-level simulation are out of scope.
 
+### Blind spots found by review
+
+After the kill table was complete, the checks were reviewed for faults they cannot see. Each suspicion was
+tried as a fault in a scratch copy of the design. All 40 runs of the suite pass with every one of them. They
+are not part of the frozen set and not counted in the kill rate.
+
+| Fault that goes unnoticed | Why |
+|---|---|
+| IRQ is high only during APB transfers | the line is sampled only when a transfer completes |
+| csb goes low while CTRL.SS = 0 | csb is never compared with SS, the same gap as M16 |
+| MOSI glitches one clock after the sampling edge | MOSI is compared at the sampling edge only |
+| CTRL is also written at 0x2c | no test accesses an address outside the register map |
+| IM keeps its value through a reset | reset is applied once, before any traffic |
+| RXDATA has further wrong bits at PR = 2 and 3 | `bug05_test` accepts any wrong RXDATA value, not only the late bit of BUG-05 |
+
+The vendor reference model does report a byte sent while CTRL.SS = 0. The faults were not run on the vendor
+testbench.
+
 ## 6. Commits and tool versions
 
 <!-- results:versions -->
@@ -174,7 +192,7 @@ The vendor sequences never access the interrupt, threshold and flush registers, 
 
 ## 7. Next steps
 
-- Check that csb follows CTRL.SS (M16), and measure it on a new, separately frozen set of mutants.
+- Close these blind spots and M16, and measure the new checks on a new, separately frozen set of mutants.
 - Run the same regression on a commercial simulator and report it under that simulator's name.
 - Report the design bugs upstream, each with its reproduction.
 - Add the items listed as out of scope in [VPLAN](VPLAN.md).
