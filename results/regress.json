@@ -1,0 +1,336 @@
+{
+ "meta": {
+  "command": "regress.py --bin build/sim/sim --jobs 12 --json results/regress.json hello_test:1 reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 ctrl_test:1-3 bug05_test:1 bug06_test:1 bug08_test:1 random_test:1-20",
+  "commit": "10326983ba3a4e6cf3332626ea6e21a18875ae0b",
+  "date": "2026-12-25 11:56 UTC",
+  "tools": {
+   "verilator": "Verilator 5.054 2026-11-01 rev v5.054",
+   "uvm": "verilator/uvm 656f20d (IEEE 1800.2-2020)",
+   "z3": "Z3 version 5.3.3 - 64 bit - build hashcode 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e",
+   "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+   "python": "3.14.4"
+  }
+ },
+ "runs": [
+  {
+   "test": "hello_test",
+   "seed": 1,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.04,
+   "log": "hello_test_s1.log"
+  },
+  {
+   "test": "reg_reset_test",
+   "seed": 1,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.17,
+   "log": "reg_reset_test_s1.log"
+  },
+  {
+   "test": "reg_bit_bash_test",
+   "seed": 1,
+   "passed": true,
+   "checks": {},
+   "seconds": 1.31,
+   "log": "reg_bit_bash_test_s1.log"
+  },
+  {
+   "test": "smoke_test",
+   "seed": 1,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.53,
+   "log": "smoke_test_s1.log"
+  },
+  {
+   "test": "smoke_test",
+   "seed": 2,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.63,
+   "log": "smoke_test_s2.log"
+  },
+  {
+   "test": "fifo_test",
+   "seed": 1,
+   "passed": true,
+   "checks": {},
+   "seconds": 3.41,
+   "log": "fifo_test_s1.log"
+  },
+  {
+   "test": "fifo_test",
+   "seed": 2,
+   "passed": true,
+   "checks": {},
+   "seconds": 4.06,
+   "log": "fifo_test_s2.log"
+  },
+  {
+   "test": "fifo_test",
+   "seed": 3,
+   "passed": true,
+   "checks": {},
+   "seconds": 3.29,
+   "log": "fifo_test_s3.log"
+  },
+  {
+   "test": "irq_test",
+   "seed": 1,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.63,
+   "log": "irq_test_s1.log"
+  },
+  {
+   "test": "irq_test",
+   "seed": 2,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.73,
+   "log": "irq_test_s2.log"
+  },
+  {
+   "test": "irq_test",
+   "seed": 3,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.78,
+   "log": "irq_test_s3.log"
+  },
+  {
+   "test": "irq_test",
+   "seed": 4,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.68,
+   "log": "irq_test_s4.log"
+  },
+  {
+   "test": "irq_test",
+   "seed": 5,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.63,
+   "log": "irq_test_s5.log"
+  },
+  {
+   "test": "irq_test",
+   "seed": 6,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.72,
+   "log": "irq_test_s6.log"
+  },
+  {
+   "test": "ctrl_test",
+   "seed": 1,
+   "passed": true,
+   "checks": {},
+   "seconds": 4.78,
+   "log": "ctrl_test_s1.log"
+  },
+  {
+   "test": "ctrl_test",
+   "seed": 2,
+   "passed": true,
+   "checks": {},
+   "seconds": 4.73,
+   "log": "ctrl_test_s2.log"
+  },
+  {
+   "test": "ctrl_test",
+   "seed": 3,
+   "passed": true,
+   "checks": {},
+   "seconds": 4.78,
+   "log": "ctrl_test_s3.log"
+  },
+  {
+   "test": "bug05_test",
+   "seed": 1,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.87,
+   "log": "bug05_test_s1.log"
+  },
+  {
+   "test": "bug06_test",
+   "seed": 1,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.22,
+   "log": "bug06_test_s1.log"
+  },
+  {
+   "test": "bug08_test",
+   "seed": 1,
+   "passed": true,
+   "checks": {},
+   "seconds": 0.67,
+   "log": "bug08_test_s1.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 1,
+   "passed": true,
+   "checks": {},
+   "seconds": 10.21,
+   "log": "random_test_s1.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 2,
+   "passed": true,
+   "checks": {},
+   "seconds": 4.39,
+   "log": "random_test_s2.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 3,
+   "passed": true,
+   "checks": {},
+   "seconds": 6.29,
+   "log": "random_test_s3.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 4,
+   "passed": true,
+   "checks": {},
+   "seconds": 6.6,
+   "log": "random_test_s4.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 5,
+   "passed": true,
+   "checks": {},
+   "seconds": 7.19,
+   "log": "random_test_s5.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 6,
+   "passed": true,
+   "checks": {},
+   "seconds": 5.75,
+   "log": "random_test_s6.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 7,
+   "passed": true,
+   "checks": {},
+   "seconds": 4.19,
+   "log": "random_test_s7.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 8,
+   "passed": true,
+   "checks": {},
+   "seconds": 3.62,
+   "log": "random_test_s8.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 9,
+   "passed": true,
+   "checks": {},
+   "seconds": 7.44,
+   "log": "random_test_s9.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 10,
+   "passed": true,
+   "checks": {},
+   "seconds": 4.78,
+   "log": "random_test_s10.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 11,
+   "passed": true,
+   "checks": {},
+   "seconds": 2.78,
+   "log": "random_test_s11.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 12,
+   "passed": true,
+   "checks": {},
+   "seconds": 7.64,
+   "log": "random_test_s12.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 13,
+   "passed": true,
+   "checks": {},
+   "seconds": 9.7,
+   "log": "random_test_s13.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 14,
+   "passed": true,
+   "checks": {},
+   "seconds": 5.83,
+   "log": "random_test_s14.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 15,
+   "passed": true,
+   "checks": {},
+   "seconds": 4.99,
+   "log": "random_test_s15.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 16,
+   "passed": true,
+   "checks": {},
+   "seconds": 5.41,
+   "log": "random_test_s16.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 17,
+   "passed": true,
+   "checks": {},
+   "seconds": 5.27,
+   "log": "random_test_s17.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 18,
+   "passed": true,
+   "checks": {},
+   "seconds": 6.81,
+   "log": "random_test_s18.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 19,
+   "passed": true,
+   "checks": {},
+   "seconds": 5.53,
+   "log": "random_test_s19.log"
+  },
+  {
+   "test": "random_test",
+   "seed": 20,
+   "passed": true,
+   "checks": {},
+   "seconds": 3.03,
+   "log": "random_test_s20.log"
+  }
+ ]
+}

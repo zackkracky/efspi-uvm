@@ -1,0 +1,430 @@
+{
+ "meta": {
+  "command": "mutate.py --own reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 ctrl_test:1-3 random_test:1-20 --vendor spi_pr_test:1-6 MOSI_stress_test:1-3 MISO_stress_test:1-3 MISO_MOSI_test:1-3 spi_rx_dis_test:1-3 --jobs 12 --json results/killtable.json",
+  "commit": "10326983ba3a4e6cf3332626ea6e21a18875ae0b",
+  "date": "2026-12-27 01:28 UTC",
+  "tools": {
+   "verilator": "Verilator 5.054 2026-11-01 rev v5.054",
+   "uvm": "verilator/uvm 656f20d (IEEE 1800.2-2020)",
+   "z3": "Z3 version 5.3.3 - 64 bit - build hashcode 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e",
+   "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+   "python": "3.14.4"
+  }
+ },
+ "suites": {
+  "own": [
+   "reg_reset_test:1",
+   "reg_bit_bash_test:1",
+   "smoke_test:1-2",
+   "fifo_test:1-3",
+   "irq_test:1-6",
+   "ctrl_test:1-3",
+   "random_test:1-20"
+  ],
+  "vendor": [
+   "spi_pr_test:1-6",
+   "MOSI_stress_test:1-3",
+   "MISO_stress_test:1-3",
+   "MISO_MOSI_test:1-3",
+   "spi_rx_dis_test:1-3"
+  ]
+ },
+ "mutants": [
+  {
+   "id": "M01",
+   "class": "spi mode",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:111",
+   "description": "CFG bit 0 drives CPHA and bit 1 drives CPOL, so modes 1 and 2 are exchanged",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SPI_IDLE": 100
+    },
+    "failed": 32,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": true,
+    "checks": {
+     "scoreboard": 17,
+     "ip_monitor": 4
+    },
+    "failed": 7,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M02",
+   "class": "spi edge",
+   "file": "dut/EF_SPI/hdl/rtl/spi_master.v:118",
+   "description": "MOSI shifts on the SCK edge the slave samples on instead of the opposite edge",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SPI_HOLD": 12393
+    },
+    "failed": 34,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M03",
+   "class": "bit order",
+   "file": "dut/EF_SPI/hdl/rtl/spi_master.v:244",
+   "description": "received bits enter at the MSB end, so RX bytes are stored LSB first",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_RXDATA": 2035
+    },
+    "failed": 34,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": true,
+    "checks": {
+     "scoreboard": 36
+    },
+    "failed": 12,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M04",
+   "class": "shift count",
+   "file": "dut/EF_SPI/hdl/rtl/spi_master.v:178",
+   "description": "SCK is not stopped after 8 bits when CPHA = 1, so a ninth pulse follows every byte",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_MOSI": 675,
+     "SB_STATUS": 2457,
+     "SB_DONE": 217,
+     "SB_BUSY": 393,
+     "SB_RXDATA": 535,
+     "REF_STIM": 46,
+     "SB_LEVEL": 73,
+     "SB_FLAGS": 24,
+     "SB_EXTRA": 78,
+     "SB_SCK": 20,
+     "SB_IRQ": 769
+    },
+    "failed": 30,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": true,
+    "checks": {
+     "scoreboard": 13,
+     "ip_monitor": 5
+    },
+    "failed": 6,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M05",
+   "class": "prescaler",
+   "file": "dut/EF_SPI/hdl/rtl/spi_master.v:76",
+   "description": "prescaler compares the count instead of the next count: SCK period is PR + 2",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_SCK": 3560
+    },
+    "failed": 34,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": true,
+    "checks": {
+     "ip_monitor": 54
+    },
+    "failed": 18,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M06",
+   "class": "fifo full",
+   "file": "dut/EF_IP_UTIL/hdl/ef_util_lib.v:198",
+   "description": "memory write is not gated by full, so a write to a full FIFO corrupts the oldest entry",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_MOSI": 12,
+     "SB_RXDATA": 12
+    },
+    "failed": 3,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": true,
+    "checks": {
+     "scoreboard": 27
+    },
+    "failed": 9,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M07",
+   "class": "fifo level",
+   "file": "dut/EF_IP_UTIL/hdl/ef_util_lib.v:260",
+   "description": "level counts up when a push and a pop hit the same clock, and stays one too high",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_STATUS": 343,
+     "SB_LEVEL": 22,
+     "SB_IRQ": 13,
+     "REF_STIM": 6
+    },
+    "failed": 14,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M08",
+   "class": "fifo flush",
+   "file": "dut/EF_IP_UTIL/hdl/ef_util_lib.v:214",
+   "description": "flush leaves the full flag set, so a FIFO flushed while full accepts no more data",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_STATUS": 120069,
+     "SB_IRQ": 85,
+     "SB_FLAGS": 74,
+     "SB_BUSY": 120006,
+     "STALL": 6
+    },
+    "failed": 6,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M09",
+   "class": "threshold compare",
+   "file": "dut/EF_SPI/hdl/rtl/EF_SPI.v:83",
+   "description": "TX_B is also set when the level equals the threshold",
+   "own": {
+    "killed": true,
+    "checks": {
+     "REGVAL": 6,
+     "SB_STATUS": 1830,
+     "SB_FLAGS": 194,
+     "SB_IRQ": 92,
+     "REF_STIM": 2
+    },
+    "failed": 36,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M10",
+   "class": "interrupt set",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:198",
+   "description": "RXF interrupt flag is wired to the TX full signal",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_FLAGS": 396,
+     "SB_IRQ": 322
+    },
+    "failed": 25,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M11",
+   "class": "interrupt clear",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:223",
+   "description": "TXB flag is cleared by IC bit 0 (TXE) instead of its own bit 4",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_FLAGS": 21,
+     "SB_IRQ": 261
+    },
+    "failed": 17,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M12",
+   "class": "interrupt line",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:232",
+   "description": "IRQ reduction stops at bit 4, so RXA shows in MIS but never raises the line",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_IRQ": 626
+    },
+    "failed": 14,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M13",
+   "class": "register decode",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:123",
+   "description": "CTRL write decode uses 8 address bits, so a write to IC (0xff0c) also writes CTRL",
+   "own": {
+    "killed": true,
+    "checks": {
+     "TIMEOUT": 8,
+     "SB_STATUS": 106239,
+     "SPI_PARTIAL": 8,
+     "SB_FLAGS": 7,
+     "SB_IRQ": 10782,
+     "SB_LEVEL": 2,
+     "SB_BUSY": 39858,
+     "SB_DONE": 43,
+     "SPI_IDLE": 1,
+     "SB_MOSI": 31,
+     "SB_SCK": 31,
+     "REF_STIM": 2,
+     "SB_RXDATA": 1,
+     "STALL": 2
+    },
+    "failed": 20,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M14",
+   "class": "reset value",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:128",
+   "description": "PR resets to 4 instead of 2",
+   "own": {
+    "killed": true,
+    "checks": {
+     "RegModel": 1
+    },
+    "failed": 1,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": true,
+    "checks": {
+     "ip_monitor": 36
+    },
+    "failed": 12,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M15",
+   "class": "rx enable",
+   "file": "dut/EF_SPI/hdl/rtl/EF_SPI.v:75",
+   "description": "received bytes are stored whatever CTRL.rx_en is",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_STATUS": 8756,
+     "SB_LEVEL": 34,
+     "SB_RXDATA": 322,
+     "SB_FLAGS": 98,
+     "SB_IRQ": 426,
+     "REF_STIM": 7
+    },
+    "failed": 18,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": true,
+    "checks": {
+     "sequence failed": 9
+    },
+    "failed": 3,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M16",
+   "class": "chip select",
+   "file": "dut/EF_SPI/hdl/rtl/EF_SPI.v:86",
+   "description": "csb is released whenever the shifter is idle, so bytes of one frame are split",
+   "own": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "M17",
+   "class": "clock gating",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:75",
+   "description": "core runs from PCLK instead of the gated clock, so GCLK = 0 does not stop it",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_EXTRA": 12
+    },
+    "failed": 3,
+    "runs": 36
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  }
+ ]
+}

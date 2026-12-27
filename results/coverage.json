@@ -1,0 +1,444 @@
+{
+ "meta": {
+  "command": "coverage.py build/covlogs/*.dat --json results/coverage.json",
+  "commit": "10326983ba3a4e6cf3332626ea6e21a18875ae0b",
+  "date": "2026-12-25 11:56 UTC",
+  "tools": {
+   "verilator": "Verilator 5.054 2026-11-01 rev v5.054",
+   "uvm": "verilator/uvm 656f20d (IEEE 1800.2-2020)",
+   "z3": "Z3 version 5.3.3 - 64 bit - build hashcode 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e",
+   "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+   "python": "3.14.4"
+  }
+ },
+ "functional": {
+  "hit": 196,
+  "bins": 196,
+  "pct": 100.0,
+  "groups": [
+   {
+    "name": "ctrl",
+    "hit": 6,
+    "bins": 6,
+    "points": [
+     {
+      "name": "enable",
+      "hit": 2,
+      "bins": 2,
+      "missing": []
+     },
+     {
+      "name": "gclk",
+      "hit": 2,
+      "bins": 2,
+      "missing": []
+     },
+     {
+      "name": "ss",
+      "hit": 2,
+      "bins": 2,
+      "missing": []
+     }
+    ]
+   },
+   {
+    "name": "fifo",
+    "hit": 60,
+    "bins": 60,
+    "points": [
+     {
+      "name": "mode",
+      "hit": 4,
+      "bins": 4,
+      "missing": []
+     },
+     {
+      "name": "mode_x_rx",
+      "hit": 20,
+      "bins": 20,
+      "missing": []
+     },
+     {
+      "name": "mode_x_tx",
+      "hit": 20,
+      "bins": 20,
+      "missing": []
+     },
+     {
+      "name": "rx",
+      "hit": 5,
+      "bins": 5,
+      "missing": []
+     },
+     {
+      "name": "rx_threshold",
+      "hit": 3,
+      "bins": 3,
+      "missing": []
+     },
+     {
+      "name": "tx",
+      "hit": 5,
+      "bins": 5,
+      "missing": []
+     },
+     {
+      "name": "tx_threshold",
+      "hit": 3,
+      "bins": 3,
+      "missing": []
+     }
+    ]
+   },
+   {
+    "name": "frame",
+    "hit": 72,
+    "bins": 72,
+    "points": [
+     {
+      "name": "miso",
+      "hit": 6,
+      "bins": 6,
+      "missing": []
+     },
+     {
+      "name": "mode",
+      "hit": 4,
+      "bins": 4,
+      "missing": []
+     },
+     {
+      "name": "mode_x_miso",
+      "hit": 24,
+      "bins": 24,
+      "missing": []
+     },
+     {
+      "name": "mode_x_mosi",
+      "hit": 24,
+      "bins": 24,
+      "missing": []
+     },
+     {
+      "name": "mosi",
+      "hit": 6,
+      "bins": 6,
+      "missing": []
+     },
+     {
+      "name": "pr",
+      "hit": 6,
+      "bins": 6,
+      "missing": []
+     },
+     {
+      "name": "rx_en",
+      "hit": 2,
+      "bins": 2,
+      "missing": []
+     }
+    ]
+   },
+   {
+    "name": "irq",
+    "hit": 30,
+    "bins": 30,
+    "points": [
+     {
+      "name": "ic",
+      "hit": 6,
+      "bins": 6,
+      "missing": []
+     },
+     {
+      "name": "mis_masked",
+      "hit": 6,
+      "bins": 6,
+      "missing": []
+     },
+     {
+      "name": "mis_unmasked",
+      "hit": 6,
+      "bins": 6,
+      "missing": []
+     },
+     {
+      "name": "ris_clear",
+      "hit": 6,
+      "bins": 6,
+      "missing": []
+     },
+     {
+      "name": "ris_set",
+      "hit": 6,
+      "bins": 6,
+      "missing": []
+     }
+    ]
+   },
+   {
+    "name": "irq_line",
+    "hit": 2,
+    "bins": 2,
+    "points": [
+     {
+      "name": "irq",
+      "hit": 2,
+      "bins": 2,
+      "missing": []
+     }
+    ]
+   },
+   {
+    "name": "reg",
+    "hit": 26,
+    "bins": 26,
+    "points": [
+     {
+      "name": "flush",
+      "hit": 2,
+      "bins": 2,
+      "missing": []
+     },
+     {
+      "name": "read",
+      "hit": 13,
+      "bins": 13,
+      "missing": []
+     },
+     {
+      "name": "write",
+      "hit": 11,
+      "bins": 11,
+      "missing": []
+     }
+    ]
+   }
+  ]
+ },
+ "code": {
+  "line": {
+   "hit": 84,
+   "total": 84,
+   "pct": 100.0
+  },
+  "branch": {
+   "hit": 95,
+   "total": 96,
+   "pct": 98.96
+  },
+  "toggle": {
+   "hit": 1247,
+   "total": 1308,
+   "pct": 95.34
+  },
+  "files": {
+   "dut/EF_IP_UTIL/hdl/ef_util_lib.v": {
+    "line": {
+     "hit": 38,
+     "total": 38,
+     "pct": 100.0
+    },
+    "branch": {
+     "hit": 9,
+     "total": 10,
+     "pct": 90.0
+    },
+    "toggle": {
+     "hit": 398,
+     "total": 400,
+     "pct": 99.5
+    }
+   },
+   "dut/EF_SPI/hdl/rtl/EF_SPI.v": {
+    "line": {
+     "hit": 0,
+     "total": 0,
+     "pct": 0.0
+    },
+    "branch": {
+     "hit": 0,
+     "total": 0,
+     "pct": 0.0
+    },
+    "toggle": {
+     "hit": 218,
+     "total": 218,
+     "pct": 100.0
+    }
+   },
+   "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v": {
+    "line": {
+     "hit": 41,
+     "total": 41,
+     "pct": 100.0
+    },
+    "branch": {
+     "hit": 58,
+     "total": 58,
+     "pct": 100.0
+    },
+    "toggle": {
+     "hit": 441,
+     "total": 498,
+     "pct": 88.55
+    }
+   },
+   "dut/EF_SPI/hdl/rtl/spi_master.v": {
+    "line": {
+     "hit": 5,
+     "total": 5,
+     "pct": 100.0
+    },
+    "branch": {
+     "hit": 28,
+     "total": 28,
+     "pct": 100.0
+    },
+    "toggle": {
+     "hit": 190,
+     "total": 192,
+     "pct": 98.96
+    }
+   }
+  }
+ },
+ "vplan": [
+  {
+   "id": "REG-01",
+   "items": [],
+   "hit": 0,
+   "bins": 0,
+   "status": "waived",
+   "reason": "no bins: reg_reset_test compares every reset value and has to pass"
+  },
+  {
+   "id": "REG-02",
+   "items": [
+    "reg.read",
+    "reg.write"
+   ],
+   "hit": 24,
+   "bins": 24,
+   "status": "covered",
+   "reason": ""
+  },
+  {
+   "id": "REG-03",
+   "items": [
+    "frame.pr"
+   ],
+   "hit": 6,
+   "bins": 6,
+   "status": "covered",
+   "reason": ""
+  },
+  {
+   "id": "REG-04",
+   "items": [
+    "ctrl.gclk"
+   ],
+   "hit": 2,
+   "bins": 2,
+   "status": "covered",
+   "reason": ""
+  },
+  {
+   "id": "SPI-01",
+   "items": [
+    "frame.mode",
+    "frame.mosi",
+    "frame.mode_x_mosi"
+   ],
+   "hit": 34,
+   "bins": 34,
+   "status": "covered",
+   "reason": ""
+  },
+  {
+   "id": "SPI-02",
+   "items": [
+    "frame.mode",
+    "frame.miso",
+    "frame.mode_x_miso",
+    "frame.rx_en"
+   ],
+   "hit": 36,
+   "bins": 36,
+   "status": "covered",
+   "reason": ""
+  },
+  {
+   "id": "SPI-03",
+   "items": [
+    "ctrl.ss",
+    "ctrl.enable"
+   ],
+   "hit": 4,
+   "bins": 4,
+   "status": "covered",
+   "reason": ""
+  },
+  {
+   "id": "FIFO-01",
+   "items": [
+    "fifo.mode",
+    "fifo.tx",
+    "fifo.rx",
+    "fifo.mode_x_tx",
+    "fifo.mode_x_rx"
+   ],
+   "hit": 54,
+   "bins": 54,
+   "status": "covered",
+   "reason": ""
+  },
+  {
+   "id": "FIFO-02",
+   "items": [
+    "fifo.tx",
+    "fifo.rx",
+    "fifo.tx_threshold",
+    "fifo.rx_threshold"
+   ],
+   "hit": 16,
+   "bins": 16,
+   "status": "covered",
+   "reason": ""
+  },
+  {
+   "id": "FIFO-03",
+   "items": [
+    "reg.flush"
+   ],
+   "hit": 2,
+   "bins": 2,
+   "status": "covered",
+   "reason": ""
+  },
+  {
+   "id": "IRQ-01",
+   "items": [
+    "irq.ris_set",
+    "irq.ris_clear",
+    "irq.mis_unmasked",
+    "irq.mis_masked",
+    "irq_line.irq"
+   ],
+   "hit": 26,
+   "bins": 26,
+   "status": "covered",
+   "reason": ""
+  },
+  {
+   "id": "IRQ-02",
+   "items": [
+    "irq.ic"
+   ],
+   "hit": 6,
+   "bins": 6,
+   "status": "covered",
+   "reason": ""
+  }
+ ]
+}

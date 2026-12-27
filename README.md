@@ -12,9 +12,12 @@ datasheet, and is measured on the same injected faults as the vendor's own testb
 <!-- results:summary -->
 | Result | Value |
 | --- | --- |
-| Regression | Not run yet: results/regress.json does not exist. |
-| Coverage | Not run yet: results/coverage.json does not exist. |
-| Mutants killed | Not run yet: results/killtable.json does not exist. |
+| Regression | 40 of 40 runs passed, 11 tests |
+| Functional coverage | 100.0 % (196 of 196 bins) |
+| Verification plan rows | 1 waived, 11 covered |
+| Code coverage | line 100.0 %, branch 98.9 %, toggle 95.3 % |
+| Mutants killed, this testbench | 16 of 17 |
+| Mutants killed, vendor testbench | 7 of 17 |
 <!-- /results -->
 
 Coverage per plan row, method and limits are in the [report](docs/REPORT.md). The same data is on the
@@ -64,7 +67,30 @@ The vendor testbench passes despite the first two;
 ### Which mutants each testbench kills
 
 <!-- results:killtable -->
-Not run yet: results/killtable.json does not exist.
+| Mutant | Class | This testbench | Checks that fired | Vendor testbench | Checks that fired |
+| --- | --- | --- | --- | --- | --- |
+| M01 | spi mode | killed (32 of 36 runs) | `SPI_IDLE` | killed (7 of 18 runs) | `scoreboard`, `ip_monitor` |
+| M02 | spi edge | killed (34 of 36 runs) | `SPI_HOLD` | survived (0 of 18 runs) | - |
+| M03 | bit order | killed (34 of 36 runs) | `SB_RXDATA` | killed (12 of 18 runs) | `scoreboard` |
+| M04 | shift count | killed (30 of 36 runs) | `SB_STATUS`, `SB_IRQ`, `SB_MOSI`, `SB_RXDATA`, `SB_BUSY`, `SB_DONE`, `SB_EXTRA`, `SB_LEVEL`, `REF_STIM`, `SB_FLAGS`, `SB_SCK` | killed (6 of 18 runs) | `scoreboard`, `ip_monitor` |
+| M05 | prescaler | killed (34 of 36 runs) | `SB_SCK` | killed (18 of 18 runs) | `ip_monitor` |
+| M06 | fifo full | killed (3 of 36 runs) | `SB_MOSI`, `SB_RXDATA` | killed (9 of 18 runs) | `scoreboard` |
+| M07 | fifo level | killed (14 of 36 runs) | `SB_STATUS`, `SB_LEVEL`, `SB_IRQ`, `REF_STIM` | survived (0 of 18 runs) | - |
+| M08 | fifo flush | killed (6 of 36 runs) | `SB_STATUS`, `SB_BUSY`, `SB_IRQ`, `SB_FLAGS`, `STALL` | survived (0 of 18 runs) | - |
+| M09 | threshold compare | killed (36 of 36 runs) | `SB_STATUS`, `SB_FLAGS`, `SB_IRQ`, `REGVAL`, `REF_STIM` | survived (0 of 18 runs) | - |
+| M10 | interrupt set | killed (25 of 36 runs) | `SB_FLAGS`, `SB_IRQ` | survived (0 of 18 runs) | - |
+| M11 | interrupt clear | killed (17 of 36 runs) | `SB_IRQ`, `SB_FLAGS` | survived (0 of 18 runs) | - |
+| M12 | interrupt line | killed (14 of 36 runs) | `SB_IRQ` | survived (0 of 18 runs) | - |
+| M13 | register decode | killed (20 of 36 runs) | `SB_STATUS`, `SB_BUSY`, `SB_IRQ`, `SB_DONE`, `SB_MOSI`, `SB_SCK`, `TIMEOUT`, `SPI_PARTIAL`, `SB_FLAGS`, `SB_LEVEL`, `REF_STIM`, `STALL`, `SPI_IDLE`, `SB_RXDATA` | survived (0 of 18 runs) | - |
+| M14 | reset value | killed (1 of 36 runs) | `RegModel` | killed (12 of 18 runs) | `ip_monitor` |
+| M15 | rx enable | killed (18 of 36 runs) | `SB_STATUS`, `SB_IRQ`, `SB_RXDATA`, `SB_FLAGS`, `SB_LEVEL`, `REF_STIM` | killed (3 of 18 runs) | `sequence failed` |
+| M16 | chip select | survived (0 of 36 runs) | - | survived (0 of 18 runs) | - |
+| M17 | clock gating | killed (3 of 36 runs) | `SB_EXTRA` | survived (0 of 18 runs) | - |
+
+- Killed by both testbenches: M01, M03, M04, M05, M06, M14, M15
+- Killed by this testbench only: M02, M07, M08, M09, M10, M11, M12, M13, M17
+- Killed by the vendor testbench only: none
+- Killed by neither: M16
 <!-- /results -->
 
 ## Device under test
