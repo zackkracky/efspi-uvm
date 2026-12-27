@@ -30,7 +30,7 @@ SEED    ?= 1
 N       ?= 20
 JOBS    ?= $(shell nproc)
 # A compile job of the UVM library needs up to 1 GB
-BUILD_JOBS ?= 6
+BUILD_JOBS ?= 4
 # Where regress, cov and killtable write their JSON; RESULTS=results needs a committed tree
 RESULTS ?= $(BUILD)/results
 SUITE   ?= hello_test:1 reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 \
