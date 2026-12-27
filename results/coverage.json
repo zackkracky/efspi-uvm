@@ -1,8 +1,8 @@
 {
  "meta": {
   "command": "coverage.py build/covlogs/*.dat --json results/coverage.json",
-  "commit": "10326983ba3a4e6cf3332626ea6e21a18875ae0b",
-  "date": "2026-12-25 11:56 UTC",
+  "commit": "feb0a7c415facea6acce461fa188a6f26b369aa4",
+  "date": "2026-12-27 18:37 UTC",
   "tools": {
    "verilator": "Verilator 5.054 2026-11-01 rev v5.054",
    "uvm": "verilator/uvm 656f20d (IEEE 1800.2-2020)",
@@ -12,8 +12,8 @@
   }
  },
  "functional": {
-  "hit": 196,
-  "bins": 196,
+  "hit": 206,
+  "bins": 206,
   "pct": 100.0,
   "groups": [
    {
@@ -213,6 +213,50 @@
       "missing": []
      }
     ]
+   },
+   {
+    "name": "reset",
+    "hit": 7,
+    "bins": 7,
+    "points": [
+     {
+      "name": "flag_enabled",
+      "hit": 1,
+      "bins": 1,
+      "missing": []
+     },
+     {
+      "name": "on_pins",
+      "hit": 2,
+      "bins": 2,
+      "missing": []
+     },
+     {
+      "name": "rx_held",
+      "hit": 2,
+      "bins": 2,
+      "missing": []
+     },
+     {
+      "name": "tx_held",
+      "hit": 2,
+      "bins": 2,
+      "missing": []
+     }
+    ]
+   },
+   {
+    "name": "unmapped",
+    "hit": 3,
+    "bins": 3,
+    "points": [
+     {
+      "name": "write",
+      "hit": 3,
+      "bins": 3,
+      "missing": []
+     }
+    ]
    }
   ]
  },
@@ -228,9 +272,9 @@
    "pct": 98.96
   },
   "toggle": {
-   "hit": 1247,
+   "hit": 1253,
    "total": 1308,
-   "pct": 95.34
+   "pct": 95.8
   },
   "files": {
    "dut/EF_IP_UTIL/hdl/ef_util_lib.v": {
@@ -279,9 +323,9 @@
      "pct": 100.0
     },
     "toggle": {
-     "hit": 441,
+     "hit": 447,
      "total": 498,
-     "pct": 88.55
+     "pct": 89.76
     }
    },
    "dut/EF_SPI/hdl/rtl/spi_master.v": {
@@ -340,6 +384,29 @@
    ],
    "hit": 2,
    "bins": 2,
+   "status": "covered",
+   "reason": ""
+  },
+  {
+   "id": "REG-05",
+   "items": [
+    "unmapped.write"
+   ],
+   "hit": 3,
+   "bins": 3,
+   "status": "covered",
+   "reason": ""
+  },
+  {
+   "id": "RST-01",
+   "items": [
+    "reset.on_pins",
+    "reset.tx_held",
+    "reset.rx_held",
+    "reset.flag_enabled"
+   ],
+   "hit": 7,
+   "bins": 7,
    "status": "covered",
    "reason": ""
   },

@@ -70,7 +70,7 @@ and REG-03.
 
 Nothing changes in `dut/`. The reference model follows the spec, so PR = 2 and 3 must show up as
 mismatches; regressions that need a clean RX path use PR >= 4 and cite this entry, and `bug05_test`
-passes only while the fault is there. Worth filing upstream.
+passes only while every wrong byte is exactly one bit late (`SB_RXLATE`). Worth filing upstream.
 
 ## Cross-references
 
