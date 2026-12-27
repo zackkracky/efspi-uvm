@@ -2,7 +2,8 @@
 """report.py [--check] [--results DIR] [FILE ...]: fill the result blocks of README.md and docs/REPORT.md.
 
 A block is <!-- results:NAME --> ... <!-- /results -->; NAME is summary, regression, coverage,
-killtable or versions. Every number comes from regress.json, coverage.json and killtable.json.
+killtable, killtable2 or versions. Every number comes from the JSON files in results/; killtable2 is
+the second mutant set, measured after the checks were extended.
 --check changes nothing and exits 1 when a block is stale.
 """
 import argparse
@@ -15,6 +16,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BLOCK = re.compile(r"(<!-- results:(\w+) -->\n)(.*?)(<!-- /results -->)", re.S)
 KINDS = ("line", "branch", "toggle")
+KILLS = {"killtable": "first set", "killtable2": "second set"}
 SUITES = {"own": "This testbench", "vendor": "Vendor testbench"}
 OUTCOMES = {"both": "both testbenches", "own": "this testbench only",
             "vendor": "the vendor testbench only", "neither": "neither"}
@@ -23,8 +25,8 @@ OUTCOMES = {"both": "both testbenches", "own": "this testbench only",
 # Data shared with site.py
 
 def load(results):
-    """{"regress": ..., "coverage": ..., "killtable": ...}; None for a file that does not exist."""
-    paths = {name: results / f"{name}.json" for name in ("regress", "coverage", "killtable")}
+    """{"regress": ..., "coverage": ..., "killtable": ..., ...}; None for a file that does not exist."""
+    paths = {name: results / f"{name}.json" for name in ("regress", "coverage", *KILLS)}
     return {name: json.loads(p.read_text()) if p.exists() else None for name, p in paths.items()}
 
 
@@ -125,7 +127,7 @@ def fired(checks):
 
 
 def summary(data):
-    regress, coverage, kills = data["regress"], data["coverage"], data["killtable"]
+    regress, coverage = data["regress"], data["coverage"]
     rows = []
     if regress:
         passed = sum(r["passed"] for r in regress["runs"])
@@ -142,12 +144,13 @@ def summary(data):
         rows.append(["Code coverage", ", ".join(f"{k} {share(coverage['code'][k])[1]}" for k in KINDS)])
     else:
         rows.append(["Coverage", not_run("coverage")])
-    if kills:
+    for kind, which in KILLS.items():
+        if not data[kind]:
+            rows.append([f"Mutants killed, {which}", not_run(kind)])
+            continue
         for suite, name in SUITES.items():
-            hit, ran = killed(kills["mutants"], suite)
-            rows.append([f"Mutants killed, {name.lower()}", f"{hit} of {ran}" if ran else "not run yet"])
-    else:
-        rows.append(["Mutants killed", not_run("killtable")])
+            hit, ran = killed(data[kind]["mutants"], suite)
+            rows.append([f"Mutants killed, {which}, {name.lower()}", f"{hit} of {ran}" if ran else "not run yet"])
     return table(["Result", "Value"], rows)
 
 
@@ -176,10 +179,10 @@ def coverage(data):
                    [[k.capitalize(), *share(data["coverage"]["code"][k])] for k in KINDS])]
 
 
-def killtable(data):
-    if not data["killtable"]:
-        return [not_run("killtable")]
-    mutants, rows = data["killtable"]["mutants"], []
+def killtable(data, kind="killtable"):
+    if not data[kind]:
+        return [not_run(kind)]
+    mutants, rows = data[kind]["mutants"], []
     for m in mutants:
         row = [text(m["id"]), text(m["class"])]
         for suite in SUITES:
@@ -195,6 +198,10 @@ def killtable(data):
     return lines
 
 
+def killtable2(data):
+    return killtable(data, "killtable2")
+
+
 def versions(data):
     if not any(data.values()):
         return ["Not run yet: results/ is empty."]
@@ -208,7 +215,7 @@ def versions(data):
     return lines
 
 
-BLOCKS = {f.__name__: f for f in (summary, regression, coverage, killtable, versions)}
+BLOCKS = {f.__name__: f for f in (summary, regression, coverage, killtable, killtable2, versions)}
 
 
 def fill(path, content, data):

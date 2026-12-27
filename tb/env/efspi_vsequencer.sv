@@ -5,6 +5,7 @@ class efspi_vsequencer extends uvm_sequencer;
   efspi_env_cfg                       cfg;
   efspi                               ral;
   uvm_sequencer #(spi_slave_item)     spi_sqr;
+  uvm_sequencer #(apb_item)           apb_sqr;            // for addresses the register model does not know
   uvm_tlm_analysis_fifo #(spi_frame)  frames;             // every byte seen on the SPI pins
 
   function new(string name, uvm_component parent);

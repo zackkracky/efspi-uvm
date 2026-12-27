@@ -46,9 +46,12 @@ class efspi_env extends uvm_env;
     vsqr.cfg     = cfg;
     vsqr.ral     = ral;
     vsqr.spi_sqr = m_spi.sqr;
+    vsqr.apb_sqr = m_apb.sqr;
     m_spi.frame_ap.connect(vsqr.frames.analysis_export);
     if (cfg.has_scoreboard) begin
       m_apb.ap.connect(sb.apb_imp);
+      m_apb.mon.pins_ap.connect(sb.apb_pins_imp);
+      m_spi.mon.pins_ap.connect(sb.spi_pins_imp);
       m_spi.start_ap.connect(sb.start_imp);
       m_spi.frame_ap.connect(sb.frame_imp);
       sb.state_ap.connect(cov.state_imp);

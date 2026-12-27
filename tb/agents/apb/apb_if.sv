@@ -16,8 +16,12 @@ interface apb_if (
   logic        pready;
   logic        irq;
   int unsigned cycle;                                     // PCLK edges so far: time stamp for transactions
+  logic        reset_req;                                 // asks tb_top for another reset
 
-  initial cycle = 0;
+  initial begin
+    cycle     = 0;
+    reset_req = 1'b0;
+  end
   always @(posedge pclk) cycle <= cycle + 1;
 
   clocking drv_cb @(posedge pclk);
@@ -33,6 +37,13 @@ interface apb_if (
 
   modport drv (clocking drv_cb, input presetn);
   modport mon (clocking mon_cb, input presetn);
+
+  task automatic reset();                                 // returns when the reset is over
+    reset_req = 1'b1;
+    @(negedge presetn);
+    reset_req = 1'b0;
+    @(posedge presetn);
+  endtask
 
   // IHI 0024, transfer rules
   property p_setup_then_access;

@@ -26,6 +26,8 @@ VPLAN = {
     "REG-02": ["reg.read", "reg.write"],
     "REG-03": ["frame.pr"],
     "REG-04": ["ctrl.gclk"],
+    "REG-05": ["unmapped.write"],
+    "RST-01": ["reset.on_pins", "reset.tx_held", "reset.rx_held", "reset.flag_enabled"],
     "SPI-01": ["frame.mode", "frame.mosi", "frame.mode_x_mosi"],
     "SPI-02": ["frame.mode", "frame.miso", "frame.mode_x_miso", "frame.rx_en"],
     "SPI-03": ["ctrl.ss", "ctrl.enable"],

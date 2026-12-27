@@ -10,8 +10,10 @@ class efspi_coverage extends uvm_component;
   typedef enum {TXE, TXF, RXE, RXF, TXB, RXA} flag_e;     // bit order in IM, MIS, RIS and IC
 
   localparam bit [15:0] RX_FLUSH = 16'hfe08, TX_FLUSH = 16'hfe18;
-  localparam bit [15:0] MIS = 16'hff04, RIS = 16'hff08, IC = 16'hff0c;
+  localparam bit [15:0] IM = 16'hff00, MIS = 16'hff04, RIS = 16'hff08, IC = 16'hff0c;
   localparam int unsigned DEPTH = 16;
+  localparam bit [15:0] MAPPED[17] = '{16'h0000, 16'h0004, 16'h0008, 16'h000c, 16'h0010, 16'h0014, 16'hfe00, 16'hfe04,
+                                       16'hfe08, 16'hfe10, 16'hfe14, 16'hfe18, IM, MIS, RIS, IC, 16'hff10};
 
   uvm_analysis_imp_cov_state #(efspi_state, efspi_coverage) state_imp;
   uvm_analysis_imp_cov_frame #(spi_frame, efspi_coverage)   frame_imp;
@@ -115,6 +117,19 @@ class efspi_coverage extends uvm_component;
     flush: coverpoint addr iff (flushed) {bins rx = {RX_FLUSH}; bins tx = {TX_FLUSH};}
   endgroup
 
+  // VPLAN RST-01. Every kind of state a reset can interrupt.
+  covergroup cg_reset with function sample(bit on_pins, bit tx_held, bit rx_held, bit flag_enabled);
+    on_pins:      coverpoint on_pins;
+    tx_held:      coverpoint tx_held;
+    rx_held:      coverpoint rx_held;
+    flag_enabled: coverpoint flag_enabled {bins yes = {1};}
+  endgroup
+
+  // VPLAN REG-05. Writes to addresses that are not in the register map, by region.
+  covergroup cg_unmapped with function sample(bit [15:0] addr);
+    write: coverpoint addr[15:8] {bins core = {8'h00}; bins fifo = {8'hfe}; bins irq = {8'hff}; bins other = default;}
+  endgroup
+
   function new(string name, uvm_component parent);
     super.new(name, parent);
     state_imp   = new("state_imp", this);
@@ -125,6 +140,8 @@ class efspi_coverage extends uvm_component;
     cg_irq      = new;
     cg_irq_line = new;
     cg_reg      = new;
+    cg_reset    = new;
+    cg_unmapped = new;
   endfunction
 
   static function pattern_e pattern(bit [7:0] data);
@@ -152,9 +169,25 @@ class efspi_coverage extends uvm_component;
     return addr == RX_FLUSH ? last_rx != 0 : last_tx > frames;
   endfunction
 
+  local function void sample_reset(efspi_state t);
+    cg_reset.sample(t.on_pins, t.tx_lo != 0, t.rx_lo != 0, t.im != 0);
+    set_flags  = '0;
+    last_tx    = 0;
+    last_rx    = 0;
+    last_rx_en = 1'b0;
+    last_pr    = 8'd2;
+    frames     = 0;
+  endfunction
+
   function void write_cov_state(efspi_state t);
     bit [1:0] mode = {t.mode[0], t.mode[1]};
-    bit       flushed = t.write && t.addr inside {RX_FLUSH, TX_FLUSH} && t.data[0] && t.gclk && held(t.addr);
+    bit       flushed;
+    if (t.in_reset) begin
+      sample_reset(t);
+      return;
+    end
+    if (t.write && !(t.addr inside {MAPPED})) cg_unmapped.sample(t.addr);
+    flushed = t.write && t.addr inside {RX_FLUSH, TX_FLUSH} && t.data[0] && t.gclk && held(t.addr);
 
     cg_reg.sample(t.write, t.addr, flushed);
     cg_fifo.sample(mode, level(t.tx_lo, t.tx_thr), t.tx_lo == t.tx_hi, t.tx_thr,
