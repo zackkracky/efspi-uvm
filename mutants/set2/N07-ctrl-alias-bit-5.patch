@@ -1,0 +1,15 @@
+# id: N07
+# class: register decode
+# file: dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:123
+# description: address bit 5 is ignored for CTRL, so a write to 0x2c changes it
+--- a/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
++++ b/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
+@@ -120,7 +120,7 @@
+   assign rx_en = CTRL_REG[2 : 2];
+   always @(posedge PCLK or negedge PRESETn)
+     if (~PRESETn) CTRL_REG <= 0;
+-    else if (apb_we & (PADDR[16-1:0] == CTRL_REG_OFFSET)) CTRL_REG <= PWDATA[3-1:0];
++    else if (apb_we & ((PADDR[16-1:0] & 16'hFFDF) == CTRL_REG_OFFSET)) CTRL_REG <= PWDATA[3-1:0];
+ 
+   reg [CDW-1:0] PR_REG;
+   assign clk_divider = PR_REG;

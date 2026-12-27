@@ -1,0 +1,15 @@
+# id: N12
+# class: receive data
+# file: dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:290
+# description: RXDATA is two bits late at PR = 2 and 3 instead of the one of BUG-05
+--- a/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
++++ b/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
+@@ -287,7 +287,7 @@
+ 
+   assign PREADY = 1'b1;
+ 
+-  assign RXDATA_WIRE = datao;
++  assign RXDATA_WIRE = (clk_divider < 4) ? {1'b0, datao[7:1]} : datao;
+   assign rd = (apb_re & (PADDR[16-1:0] == RXDATA_REG_OFFSET));
+   assign datai = PWDATA;
+   assign wr = (apb_we & (PADDR[16-1:0] == TXDATA_REG_OFFSET));

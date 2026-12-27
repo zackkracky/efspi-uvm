@@ -1,0 +1,31 @@
+# id: N05
+# class: spi hold
+# file: dut/EF_SPI/hdl/rtl/EF_SPI.v:88
+# description: MOSI is inverted for one clock after each sampling edge when PR >= 8
+--- a/dut/EF_SPI/hdl/rtl/EF_SPI.v
++++ b/dut/EF_SPI/hdl/rtl/EF_SPI.v
+@@ -85,6 +85,15 @@
+ 
+     assign      csb = ~ss;
+     
++    wire mosi_core;
++    reg  sclk_q, hit;
++    wire at_sample = (sclk == (CPOL ~^ CPHA));
++    always @(posedge clk) begin
++        sclk_q <= sclk;
++        hit    <= at_sample & (sclk_q != sclk);
++    end
++    assign mosi = mosi_core ^ (hit & at_sample & (clk_divider >= 8));
++
+     ef_util_ped done_ed (
+         .clk(clk),
+         .in(done),
+@@ -141,7 +150,7 @@
+         .busy(busy),
+         .done(done),
+         .dout(miso),
+-        .din(mosi),
++        .din(mosi_core),
+         // .csb(csb),
+         .sclk(sclk)
+    );

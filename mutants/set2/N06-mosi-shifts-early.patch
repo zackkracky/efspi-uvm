@@ -1,0 +1,24 @@
+# id: N06
+# class: spi hold
+# file: dut/EF_SPI/hdl/rtl/spi_master.v:113
+# description: MOSI shifts one clock after the sampling edge instead of on the shift edge
+--- a/dut/EF_SPI/hdl/rtl/spi_master.v
++++ b/dut/EF_SPI/hdl/rtl/spi_master.v
+@@ -110,12 +110,16 @@
+       .dout(dout),
+       .datao(datao));
+ 
++   reg shift_early;
++   always @(posedge clk)
++      shift_early <= pulse && !csb && (shift_count[0] == 0) && (shift_count < 2*DATA_WIDTH-2);
++
+    sri #(.DATA_WIDTH(DATA_WIDTH)) sri[NUM_PORTS-1:0]
+      (.clk(clk),
+       .resetb(resetb),
+       .datai(datai),
+       .sample(go && (state == IDLE_STATE)), // we condition on state so that if the user holds 'go' high, this will sample only at the start of the transfer
+-      .shift(pulse && !csb && (shift_count[0] == 1) && !stop),
++      .shift(shift_early),
+       .din(din));
+ 
+ `ifdef SYNC_RESET

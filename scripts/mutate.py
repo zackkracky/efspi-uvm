@@ -3,6 +3,7 @@
 
   mutate.py --freeze                 write mutants/MANIFEST.sha256, once, before any testbench runs
   mutate.py --check                  hashes match, no file missing or extra, patches apply and compile
+  mutate.py --set mutants/set2 ...    the same for another frozen set
   mutate.py --own random_test:1-10 --vendor spi_pr_test:1-6 --json results/killtable.json
 
 A run needs a clean --check and a committed manifest. The unmodified design goes first and has to
@@ -36,8 +37,15 @@ VERDICT = re.compile(r"^vendor-tb: .* (PASS|FAIL|UNKNOWN) \(vvp rc=.*, log (.+)\
 CLONE_DIRS = {"dut/EF_SPI/": "EF_SPI/", "dut/EF_IP_UTIL/": "EF_SPI/ip/EF_IP_UTIL/"}
 
 
+def use_set(folder):
+    """Work on another set: a folder with its own patches and its own manifest."""
+    global MUTANTS, MANIFEST
+    MUTANTS = (ROOT / folder).resolve()
+    MANIFEST = MUTANTS / "MANIFEST.sha256"
+
+
 def load():
-    """[{id, class, file, description, patch}] for every patch in mutants/."""
+    """[{id, class, file, description, patch}] for every patch of the set."""
     mutants = [{**dict(HEADER.findall(p.read_text())), "patch": p} for p in sorted(MUTANTS.glob("*.patch"))]
     for m in mutants:
         if not m["patch"].name.startswith(m.get("id", "?") + "-") or len(m) != 5:
@@ -100,7 +108,7 @@ def check():
     bad = [f"{name}: {'extra' if name not in frozen else 'missing' if name not in now else 'changed'}"
            for name in sorted(frozen.keys() | now.keys()) if frozen.get(name) != now.get(name)]
     if bad:
-        sys.exit("mutate.py: mutants/ differs from the manifest\n  " + "\n  ".join(bad))
+        sys.exit(f"mutate.py: {MUTANTS.relative_to(ROOT)} differs from the manifest\n  " + "\n  ".join(bad))
     mutants = load()
     for m in mutants:
         rel = prepare(m).relative_to(ROOT)
@@ -197,6 +205,7 @@ def run_table(mutants, suites, jobs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("--set", default="mutants", metavar="DIR", help="folder of the set, default mutants")
     ap.add_argument("--freeze", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--own", nargs="+", metavar="TEST:SEEDS", help="suite for this project's testbench")
@@ -205,6 +214,7 @@ def main():
     ap.add_argument("--jobs", type=int, default=os.cpu_count(), help="parallel simulations")
     ap.add_argument("--json", type=pathlib.Path, default=WORK / "killtable.json")
     args = ap.parse_args()
+    use_set(args.set)
     if args.freeze:
         return freeze()
     if args.check:
@@ -221,7 +231,7 @@ def main():
             sys.exit(f"mutate.py: commit first: {' '.join(changed)}")
     mutants = check()
     if committed_manifest() != MANIFEST.read_text():
-        sys.exit("mutate.py: commit mutants/MANIFEST.sha256 before any testbench sees a mutant")
+        sys.exit(f"mutate.py: commit {MANIFEST.relative_to(ROOT)} before any testbench sees a mutant")
     if args.only:
         mutants = [m for m in mutants if m["id"] == args.only] or ap.error(f"no mutant {args.only}")
     rows = run_table(mutants, suites, args.jobs)
