@@ -11,6 +11,8 @@ class efspi_state extends uvm_sequence_item;
   bit [3:0]    tx_thr, rx_thr;
   bit [5:0]    im;                                        // TXE, TXF, RXE, RXF, TXB, RXA from bit 0
   bit          irq;
+  bit          in_reset;                                  // no transfer: a reset hit this state
+  bit          on_pins;                                   // a byte was moving on MOSI and MISO
 
   `uvm_object_utils(efspi_state)
 

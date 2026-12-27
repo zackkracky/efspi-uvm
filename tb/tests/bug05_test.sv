@@ -4,8 +4,8 @@ class bug05_test extends bug_base_test;
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
-    required    = "SB_RXDATA";
-    catcher.ids = '{"SB_RXDATA"};                         // MOSI and SCK have to stay correct
+    required    = "SB_RXLATE";
+    catcher.ids = '{"SB_RXLATE"};                         // any other wrong value still fails
   endfunction
 
   virtual task body();

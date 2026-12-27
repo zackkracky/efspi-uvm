@@ -125,7 +125,7 @@ jobs:
         run: make mutants
 
       - name: Smoke regression
-        run: make regress SUITE="reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 irq_test:1 random_test:1-2"
+        run: make regress SUITE="reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 irq_test:1 addr_test:1 reset_test:1 random_test:1-2"
 
       - name: Upload logs
         if: failure()

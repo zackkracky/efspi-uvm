@@ -18,6 +18,8 @@ package efspi_test_pkg;
   `include "fifo_test.sv"
   `include "irq_test.sv"
   `include "ctrl_test.sv"
+  `include "addr_test.sv"
+  `include "reset_test.sv"
   `include "bug_base_test.sv"
   `include "bug05_test.sv"
   `include "bug06_test.sv"

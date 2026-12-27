@@ -34,7 +34,7 @@ BUILD_JOBS ?= 4
 # Where regress, cov and killtable write their JSON; RESULTS=results needs a committed tree
 RESULTS ?= $(BUILD)/results
 SUITE   ?= hello_test:1 reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 \
-           ctrl_test:1-3 bug05_test:1 bug06_test:1 bug08_test:1 random_test:1-$(N)
+           ctrl_test:1-3 addr_test:1-3 reset_test:1-6 bug05_test:1 bug06_test:1 bug08_test:1 random_test:1-$(N)
 
 UVM_SRC   := $(UVM_HOME)/src/uvm_pkg.sv $(UVM_HOME)/src/dpi/uvm_dpi.cc
 # --vpi: the UVM DPI code needs it. --x-initial unique: power-up values are random per seed.

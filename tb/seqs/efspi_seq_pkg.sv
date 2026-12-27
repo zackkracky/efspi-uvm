@@ -14,6 +14,8 @@ package efspi_seq_pkg;
   `include "efspi_fifo_vseq.sv"
   `include "efspi_irq_vseq.sv"
   `include "efspi_ctrl_vseq.sv"
+  `include "efspi_addr_vseq.sv"
+  `include "efspi_reset_vseq.sv"
   `include "efspi_bug05_vseq.sv"
   `include "efspi_bug06_vseq.sv"
   `include "efspi_bug08_vseq.sv"
