@@ -1,0 +1,15 @@
+# id: M17
+# class: clock gating
+# file: dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:75
+# description: core runs from PCLK instead of the gated clock, so GCLK = 0 does not stop it
+--- a/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
++++ b/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
+@@ -72,7 +72,7 @@
+       .clk_o(clk_g)
+   );
+ 
+-  wire           clk = clk_g;
++  wire           clk = PCLK;
+   wire           rst_n = PRESETn;
+ 
+   wire           apb_valid = PSEL & PENABLE;

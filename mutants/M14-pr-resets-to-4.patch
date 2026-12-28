@@ -1,0 +1,15 @@
+# id: M14
+# class: reset value
+# file: dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:128
+# description: PR resets to 4 instead of 2
+--- a/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
++++ b/dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v
+@@ -125,7 +125,7 @@
+   reg [CDW-1:0] PR_REG;
+   assign clk_divider = PR_REG;
+   always @(posedge PCLK or negedge PRESETn)
+-    if (~PRESETn) PR_REG <= 'h2;
++    if (~PRESETn) PR_REG <= 'h4;
+     else if (apb_we & (PADDR[16-1:0] == PR_REG_OFFSET)) PR_REG <= PWDATA[CDW-1:0];
+ 
+   wire [8-1:0] STATUS_WIRE;
