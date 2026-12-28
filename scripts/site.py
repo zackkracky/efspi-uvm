@@ -248,7 +248,7 @@ def ratios(data):
     rows, absent = [], [report.not_run(name) for name, payload in data.items() if not payload]
     if data["regress"]:
         runs = data["regress"]["runs"]
-        rows.append(("Regression runs passed", sum(r["passed"] for r in runs), len(runs)))
+        rows.append(("Regression runs as expected", sum(r["passed"] for r in runs), len(runs)))
     if data["coverage"]:
         rows.append(("Functional bins hit", *(data["coverage"]["functional"][k] for k in ("hit", "bins"))))
         rows += [(f"Code coverage, {k}", *(data["coverage"]["code"][k][n] for n in ("hit", "total")))
@@ -260,13 +260,16 @@ def ratios(data):
                 rows.append((f"Mutants killed, {which}, {name.lower()}", hit, ran))
             else:
                 absent.append(f"Mutants, {which}, {name.lower()}: not run yet.")
+        if visible := report.reached(data, kind):
+            rows += [(f"The same, only mutants the vendor stimulus reaches, {name.lower()}",
+                      *report.killed(visible, suite)) for suite, name in report.SUITES.items()]
     return rows, absent
 
 
 def overview(data):
     body = """<h1>UVM verification of EF_SPI, an open-source SPI controller</h1>
 <p>EF_SPI is an SPI controller from efabless with an APB bus interface. This UVM testbench checks it against a
-reference model written from the specification. Deliberate faults (mutants) are then put into copies of the
+reference model derived from the specification. Deliberate faults (mutants) are then put into copies of the
 design to see which ones this testbench catches and which ones the vendor's own testbench catches.</p>
 """
     if data["killtable"]:

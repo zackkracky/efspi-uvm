@@ -47,7 +47,7 @@ SIM_DEPS   = $(DUT_F) $(shell cat $(DUT_F)) $(shell find tb -name '*.sv' -o -nam
 export VERILATOR_SOLVER := $(SOLVER)
 
 .PHONY: help lint lint-dut lint-tb ral build sim regress cov vendor-tb repro wave repro-check dut-check \
-        mutants killtable killtable2 report site clean distclean
+        mutants killtable killtable2 reach report site clean distclean
 .DEFAULT_GOAL := help
 
 help:
@@ -166,6 +166,10 @@ killtable:
 killtable2:
 	@scripts/mutate.py --set mutants/set2 --own $(OWN_KILL) --vendor $(VENDOR_KILL) --jobs $(JOBS) \
 	  --json $(RESULTS)/killtable2.json
+
+#> reach             which mutants of both sets the vendor stimulus can see; writes reach.json
+reach:
+	@scripts/reach.py --set mutants mutants/set2 --vendor $(VENDOR_KILL) --jobs $(JOBS) --json $(RESULTS)/reach.json
 
 #> report            fill the result tables in README.md and docs/REPORT.md from results/
 report:
