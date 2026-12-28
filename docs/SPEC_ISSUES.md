@@ -16,6 +16,9 @@ README line numbers refer to README.md at 33584f0. The PDF repeats the README ta
 | SI-06 | Reads of write-only registers | confirmed |
 | SI-07 | Transfers with SS released | confirmed |
 | SI-08 | GCLK and enable missing from the start-up steps | confirmed |
+| SI-09 | What a TX flush removes | confirmed |
+| SI-10 | Access to a full or empty FIFO | confirmed |
+| SI-11 | When STATUS.done is set | confirmed |
 
 ## SI-01 Register table mode column
 - Status: confirmed
@@ -79,6 +82,30 @@ README line numbers refer to README.md at 33584f0. The PDF repeats the README ta
 - Ambiguity: with clock gating built in, following the three steps never starts a transfer. GCLK and CTRL.enable are both missing.
 - RTL behaviour: with `CLKG_GENERIC`, a TXDATA write while GCLK = 0 is lost and nothing reports it (`make repro CASE=unspecified`). Without the define GCLK has no effect and the byte is accepted.
 - Model resolution: the configure sequence writes GCLK = 1 first. A TXDATA write with GCLK = 0 is not predicted.
+- Upstream issue: none
+
+## SI-09 What a TX flush removes
+- Status: confirmed
+- Spec: TX_FIFO_FLUSH is "TX_FIFO Flush Register", field `flush` "FIFO flush".
+- Ambiguity: a queued byte moves from the FIFO to the shift register as soon as that is free, even with enable = 0. The spec does not say whether a flush also removes that byte.
+- RTL behaviour: it does not. With SCK stopped, five bytes queued and a flush, one byte is still sent (`fifo_test`).
+- Model resolution: a flush empties the FIFO; the byte in the shift register is sent.
+- Upstream issue: none
+
+## SI-10 Access to a full or empty FIFO
+- Status: confirmed
+- Spec: STATUS reports full and empty. Nothing describes a TXDATA write or an arriving byte when the FIFO is full.
+- Ambiguity: the new byte could be dropped or could overwrite the oldest one. There is no overflow flag.
+- RTL behaviour: the new byte is dropped in both directions (`make repro CASE="tx_full rx_full"`, `fifo_test`).
+- Model resolution: a byte that meets a full FIFO is dropped. Read data of an empty RX FIFO is not compared.
+- Upstream issue: none
+
+## SI-11 When STATUS.done is set
+- Status: confirmed
+- Spec: "spi done flag." (STATUS register table, bit 7).
+- Ambiguity: nothing says whether the flag stays set until read or is a pulse.
+- RTL behaviour: a pulse of half an SCK period after each byte; software that polls slowly misses it.
+- Model resolution: done may read 1 only between the end of a byte and idle. `ctrl_test` requires that polling at PR = 16 sees it.
 - Upstream issue: none
 
 ## Entry template
