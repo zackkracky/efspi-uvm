@@ -2,19 +2,55 @@
 
 [![ci](https://github.com/zackkracky/efspi-uvm/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zackkracky/efspi-uvm/actions/workflows/ci.yml)
 
-SystemVerilog UVM environment for the efabless EF_SPI SPI controller (APB wrapper), on open-source tools.
-Status: toolchain, register model generation and spec review are in place; the UVM testbench is next.
-No coverage or kill-rate results yet.
+SystemVerilog UVM environment for the efabless [EF_SPI](https://github.com/efabless/EF_SPI) SPI
+controller (APB wrapper), built and run entirely on open-source tools.
+It checks every bus read, the interrupt line and every SPI byte against a model written from the
+datasheet, and is measured on the same injected faults as the vendor's own testbench.
 
 ## Results
 
-<!-- results-begin -->
-No results yet. This table is generated from results/ by `make report`.
-<!-- results-end -->
+<!-- results:summary -->
+| Result | Value |
+| --- | --- |
+| Regression | 40 of 40 runs passed, 11 tests |
+| Functional coverage | 100.0 % (196 of 196 bins) |
+| Verification plan rows | 1 waived, 11 covered |
+| Code coverage | line 100.0 %, branch 98.9 %, toggle 95.3 % |
+| Mutants killed, this testbench | 16 of 17 |
+| Mutants killed, vendor testbench | 7 of 17 |
+<!-- /results -->
 
-## Findings so far
+Coverage per plan row, method and limits are in the [report](docs/REPORT.md). The same data is on the
+[results site](https://zackkracky.github.io/efspi-uvm/).
 
-Found by reading the spec against the RTL, then reproduced in simulation without UVM (`make repro`).
+## Environment
+
+```mermaid
+flowchart LR
+  seq[Virtual sequences] --> ral[Register model]
+  ral --> apb[APB agent]
+  apb <--> dut[EF_SPI_APB]
+  dut <--> spi[SPI agent, reactive slave]
+  apb --> sb[Scoreboard and reference model]
+  spi --> sb
+  apb --> pred[Predictor] --> ral
+  sb --> cov[Coverage]
+```
+
+| Part | What it does |
+|---|---|
+| `tb/agents/apb` | APB driver, monitor and register adapter; four protocol assertions in `apb_if.sv` |
+| `tb/agents/spi` | Reactive slave for all four modes; the monitor checks idle level, hold and frame length |
+| `tb/refmodel` | Spec-only model: bytes, FIFO occupancy as a range while a byte moves, sticky interrupt flags |
+| `tb/env` | Scoreboard, virtual sequencer, environment |
+| `tb/cov` | Covergroups, each mapped to a row of [VPLAN](docs/VPLAN.md) |
+| `tb/ral` | Register model, generated from `EF_SPI.yaml` |
+| `tb/seqs`, `tb/tests` | Virtual sequences, and the tests that choose them |
+
+## Findings
+
+Found by reading the spec against the RTL, then reproduced without UVM (`make repro`). `bug05_test`,
+`bug06_test` and `bug08_test` pass only while the testbench still reports the bug.
 
 | ID | Finding |
 |---|---|
@@ -28,11 +64,40 @@ The vendor testbench passes despite the first two;
 [BUG-10](docs/bugs/BUG-10-vtb-mode-1-excluded.md) show why. Every entry is in the
 [bug log](docs/BUG_LOG.md); spec ambiguities are in [SPEC_ISSUES](docs/SPEC_ISSUES.md).
 
+### Which mutants each testbench kills
+
+<!-- results:killtable -->
+| Mutant | Class | This testbench | Checks that fired | Vendor testbench | Checks that fired |
+| --- | --- | --- | --- | --- | --- |
+| M01 | spi mode | killed (32 of 36 runs) | `SPI_IDLE` | killed (7 of 18 runs) | `scoreboard`, `ip_monitor` |
+| M02 | spi edge | killed (34 of 36 runs) | `SPI_HOLD` | survived (0 of 18 runs) | - |
+| M03 | bit order | killed (34 of 36 runs) | `SB_RXDATA` | killed (12 of 18 runs) | `scoreboard` |
+| M04 | shift count | killed (30 of 36 runs) | `SB_STATUS`, `SB_IRQ`, `SB_MOSI`, `SB_RXDATA`, `SB_BUSY`, `SB_DONE`, `SB_EXTRA`, `SB_LEVEL`, `REF_STIM`, `SB_FLAGS`, `SB_SCK` | killed (6 of 18 runs) | `scoreboard`, `ip_monitor` |
+| M05 | prescaler | killed (34 of 36 runs) | `SB_SCK` | killed (18 of 18 runs) | `ip_monitor` |
+| M06 | fifo full | killed (3 of 36 runs) | `SB_MOSI`, `SB_RXDATA` | killed (9 of 18 runs) | `scoreboard` |
+| M07 | fifo level | killed (14 of 36 runs) | `SB_STATUS`, `SB_LEVEL`, `SB_IRQ`, `REF_STIM` | survived (0 of 18 runs) | - |
+| M08 | fifo flush | killed (6 of 36 runs) | `SB_STATUS`, `SB_BUSY`, `SB_IRQ`, `SB_FLAGS`, `STALL` | survived (0 of 18 runs) | - |
+| M09 | threshold compare | killed (36 of 36 runs) | `SB_STATUS`, `SB_FLAGS`, `SB_IRQ`, `REGVAL`, `REF_STIM` | survived (0 of 18 runs) | - |
+| M10 | interrupt set | killed (25 of 36 runs) | `SB_FLAGS`, `SB_IRQ` | survived (0 of 18 runs) | - |
+| M11 | interrupt clear | killed (17 of 36 runs) | `SB_IRQ`, `SB_FLAGS` | survived (0 of 18 runs) | - |
+| M12 | interrupt line | killed (14 of 36 runs) | `SB_IRQ` | survived (0 of 18 runs) | - |
+| M13 | register decode | killed (20 of 36 runs) | `SB_STATUS`, `SB_BUSY`, `SB_IRQ`, `SB_DONE`, `SB_MOSI`, `SB_SCK`, `TIMEOUT`, `SPI_PARTIAL`, `SB_FLAGS`, `SB_LEVEL`, `REF_STIM`, `STALL`, `SPI_IDLE`, `SB_RXDATA` | survived (0 of 18 runs) | - |
+| M14 | reset value | killed (1 of 36 runs) | `RegModel` | killed (12 of 18 runs) | `ip_monitor` |
+| M15 | rx enable | killed (18 of 36 runs) | `SB_STATUS`, `SB_IRQ`, `SB_RXDATA`, `SB_FLAGS`, `SB_LEVEL`, `REF_STIM` | killed (3 of 18 runs) | `sequence failed` |
+| M16 | chip select | survived (0 of 36 runs) | - | survived (0 of 18 runs) | - |
+| M17 | clock gating | killed (3 of 36 runs) | `SB_EXTRA` | survived (0 of 18 runs) | - |
+
+- Killed by both testbenches: M01, M03, M04, M05, M06, M14, M15
+- Killed by this testbench only: M02, M07, M08, M09, M10, M11, M12, M13, M17
+- Killed by the vendor testbench only: none
+- Killed by neither: M16
+<!-- /results -->
+
 ## Device under test
 
 efabless [EF_SPI](https://github.com/efabless/EF_SPI) at a pinned commit, vendored unmodified in dut/ (see dut/UPSTREAM.md).
 
-## Toolchain (selected in M0)
+## Toolchain
 
 | Job | Tool |
 |---|---|
@@ -46,24 +111,28 @@ Exact versions and commits are recorded with every result in results/.
 ## Reproduce
 
 ```bash
-make lint        # Verilator lint: vendored RTL (warnings recorded) and the testbench (-Wall)
-make dut-check   # dut/ against the SHA-256 hashes in dut/UPSTREAM.md
-make repro       # the DUT bugs above, on Icarus Verilog
-make ral         # UVM register model from EF_SPI.yaml, written to tb/ral
-make vendor-tb   # upstream cocotb testbench, fetched at its pinned commits and run locally
+make lint                          # vendored RTL (warnings recorded) and tb/ (any warning fails)
+make sim TEST=smoke_test SEED=1    # build once, run one test
+make regress N=20                  # whole suite in parallel, 20 random seeds
+make cov N=20                      # the same suite with functional and code coverage
+make killtable                     # both testbenches on every mutant
+make repro                         # the DUT bugs above, on Icarus Verilog
+make vendor-tb                     # upstream cocotb testbench at its pinned commits
 ```
 
 `make help` lists every target. Each tool path is a variable, so a different install works without
 editing anything: `make lint VERILATOR=/usr/bin/verilator`. Versions and build steps are in
-docs/TOOLCHAIN.md. `make sim`, `make regress` and the result targets arrive with the testbench.
+[TOOLCHAIN](docs/TOOLCHAIN.md); what the tools do not support is in [TOOL_GAPS](docs/TOOL_GAPS.md).
 
 ## Repository layout
 
 | Path | Content |
 |---|---|
 | dut/ | Vendored upstream RTL, unmodified, with hashes |
-| Makefile | Entry points for lint, simulation, coverage, results |
-| scripts/ | Pinned vendoring and hash check, register model generation, bug reproductions |
+| tb/ | The UVM environment, see above |
+| mutants/ | Frozen fault patches and their hashes |
+| results/ | JSON written by the scripts; every number shown comes from here |
+| scripts/ | Regression, coverage, mutation, report, site, register model, vendoring, bug reproductions |
 | vendor_tb/ | Fetches the upstream cocotb testbench at pinned commits and runs it; no copy of their code |
 | docs/ | Verification plan, vendor TB review, spec issues, bug log, tool gaps, toolchain, report |
 

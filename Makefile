@@ -30,7 +30,7 @@ SEED    ?= 1
 N       ?= 20
 JOBS    ?= $(shell nproc)
 # A compile job of the UVM library needs up to 1 GB
-BUILD_JOBS ?= 6
+BUILD_JOBS ?= 4
 # Where regress, cov and killtable write their JSON; RESULTS=results needs a committed tree
 RESULTS ?= $(BUILD)/results
 SUITE   ?= hello_test:1 reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 \
@@ -161,9 +161,13 @@ VENDOR_KILL ?= spi_pr_test:1-6 MOSI_stress_test:1-3 MISO_stress_test:1-3 MISO_MO
 killtable:
 	@scripts/mutate.py --own $(OWN_KILL) --vendor $(VENDOR_KILL) --jobs $(JOBS) --json $(RESULTS)/killtable.json
 
-#> report site       (M4)
-report site:
-	@echo "make $@: not yet (M4)"; exit 1
+#> report            fill the result tables in README.md and docs/REPORT.md from results/
+report:
+	@scripts/report.py
+
+#> site              build the results site in build/site/public
+site:
+	@scripts/site.py --out $(BUILD)/site/public
 
 #> clean             remove build output
 clean:

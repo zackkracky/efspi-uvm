@@ -4,7 +4,8 @@
   regress.py hello_test:1 random_test:1-20 --json results/regress.json
 
 SEEDS is a number or a range. A run passes when the simulator exits 0, the UVM report summary is
-there and it counts no UVM_ERROR and no UVM_FATAL. Everything else names the check that fired.
+there, it counts no UVM_ERROR and no UVM_FATAL, and no assertion failed. Everything else names the
+check that fired.
 """
 import argparse
 import collections
@@ -29,7 +30,7 @@ def judge(log, rc):
     checks = collections.Counter(m[1] for m in MESSAGE.findall(log))
     checks.update(ASSERTION.findall(log))
     counts = {kind: int(n) for kind, n in SUMMARY.findall(log)}
-    if rc == 0 and counts == {"ERROR": 0, "FATAL": 0}:
+    if rc == 0 and counts == {"ERROR": 0, "FATAL": 0} and not ASSERTION.search(log):
         return True, {}
     if not checks:                            # crashed or hung without a report
         checks["TIMEOUT" if rc is None else f"EXIT_{rc}"] = 1
@@ -59,6 +60,8 @@ def parse_specs(specs):
     for spec in specs:
         test, _, seeds = spec.partition(":")
         first, _, last = (seeds or "1").partition("-")
+        if int(last or first) < int(first):   # no run is not a pass
+            sys.exit(f"regress.py: {spec} selects no seed")
         for seed in range(int(first), int(last or first) + 1):
             yield test, seed
 
