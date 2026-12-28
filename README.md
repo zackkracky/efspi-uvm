@@ -5,21 +5,23 @@
 SystemVerilog UVM environment for the efabless [EF_SPI](https://github.com/efabless/EF_SPI) SPI
 controller (APB wrapper), built and run entirely on open-source tools.
 It checks every bus read, every SPI byte, and the interrupt and chip-select lines in every clock
-against a model written from the datasheet, and is measured on the same injected faults as the vendor's own testbench.
+against a model derived from the specification, and is measured on the same injected faults as the vendor's own testbench.
 
 ## Results
 
 <!-- results:summary -->
 | Result | Value |
 | --- | --- |
-| Regression | 49 of 49 runs passed, 13 tests |
+| Regression | 49 of 49 runs as expected, 13 tests; 3 of the runs expect a documented design bug |
 | Functional coverage | 100.0 % (206 of 206 bins) |
 | Verification plan rows | 1 waived, 13 covered |
 | Code coverage | line 100.0 %, branch 98.9 %, toggle 95.7 % |
 | Mutants killed, first set, this testbench | 16 of 17 |
 | Mutants killed, first set, vendor testbench | 7 of 17 |
+| The same, first set, only mutants the vendor stimulus reaches | this testbench 11 of 12, vendor testbench 7 of 12 |
 | Mutants killed, second set, this testbench | 10 of 12 |
 | Mutants killed, second set, vendor testbench | 3 of 12 |
+| The same, second set, only mutants the vendor stimulus reaches | this testbench 4 of 6, vendor testbench 3 of 6 |
 <!-- /results -->
 
 Coverage per plan row, method and limits are in the [report](docs/REPORT.md). The same data is on the
@@ -43,7 +45,7 @@ flowchart LR
 |---|---|
 | `tb/agents/apb` | APB driver, monitor and register adapter; four protocol assertions in `apb_if.sv` |
 | `tb/agents/spi` | Reactive slave for all four modes; the monitor checks idle level, hold and frame length |
-| `tb/refmodel` | Spec-only model: bytes, FIFO occupancy as a range while a byte moves, sticky interrupt flags |
+| `tb/refmodel` | Spec-derived model, no internal signals; where the spec is silent it expects the observed behaviour ([list](docs/SPEC_ISSUES.md)): bytes, FIFO occupancy as a range while a byte moves, sticky interrupt flags |
 | `tb/env` | Scoreboard, virtual sequencer, environment |
 | `tb/cov` | Covergroups, each mapped to a row of [VPLAN](docs/VPLAN.md) |
 | `tb/ral` | Register model, generated from `EF_SPI.yaml` |
@@ -52,7 +54,8 @@ flowchart LR
 ## Findings
 
 Found by reading the spec against the RTL, then reproduced without UVM (`make repro`). `bug05_test`,
-`bug06_test` and `bug08_test` pass only while the testbench still reports the bug.
+`bug06_test` and `bug08_test` pass only while the testbench still reports the bug. The scoreboard tolerates BUG-07 and
+BUG-11, so there only `make repro` compares with the specified value.
 
 | ID | Finding |
 |---|---|
@@ -60,6 +63,7 @@ Found by reading the spec against the RTL, then reproduced without UVM (`make re
 | [BUG-06](docs/bugs/BUG-06-dut-sck-idle-level-after-reset.md) | SCK idles high after reset, so the first transfer in modes 0 and 1 is misframed |
 | [BUG-07](docs/bugs/BUG-07-dut-fifo-level-wraps-when-full.md) | FIFO level reads 0 when full, which inverts the threshold flags |
 | [BUG-08](docs/bugs/BUG-08-dut-byte-lost-on-empty-read.md) | Reading an empty RX FIFO in the clock a byte arrives loses the byte |
+| [BUG-11](docs/bugs/BUG-11-dut-odd-prescaler-too-fast.md) | An odd PR gives the SCK period of the even value below, up to 1.5 times too fast |
 
 The vendor testbench passes despite the first two;
 [BUG-09](docs/bugs/BUG-09-vtb-miso-driven-on-sampling-edge.md) and
@@ -98,6 +102,7 @@ checks for them were written after a second set of faults was frozen.
 - Killed by this testbench only: M02, M07, M08, M09, M10, M11, M12, M13, M17
 - Killed by the vendor testbench only: none
 - Killed by neither: M16
+- Not reached by the vendor stimulus (no output changes in any vendor run): M08, M10, M11, M12, M13
 <!-- /results -->
 
 **Second set**
@@ -122,6 +127,7 @@ checks for them were written after a second set of faults was frozen.
 - Killed by this testbench only: N01, N02, N03, N04, N05, N06, N07, N08, N09
 - Killed by the vendor testbench only: N11, N12
 - Killed by neither: none
+- Not reached by the vendor stimulus (no output changes in any vendor run): N01, N02, N04, N07, N08, N09
 <!-- /results -->
 
 N11 and N12 show only at PR = 2 and 3. `bug05_test` detects both, but it is not part of the kill suite; the
@@ -151,6 +157,7 @@ make regress N=20                  # whole suite in parallel, 20 random seeds
 make cov N=20                      # the same suite with functional and code coverage
 make killtable                     # both testbenches on every mutant of the first set
 make killtable2                    # the same for the second set
+make reach                         # which mutants the vendor stimulus can see at all
 make repro                         # the DUT bugs above, on Icarus Verilog
 make vendor-tb                     # upstream cocotb testbench at its pinned commits
 ```
