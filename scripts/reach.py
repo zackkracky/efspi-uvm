@@ -3,14 +3,16 @@
 
 A testbench can only kill a mutant that changes something it could see. The vendor suite runs once on the
 unmodified design while the inputs of EF_SPI_APB are recorded. The recording is then replayed into every
-mutant. A mutant is reached when an output differs in at least one run: IRQ, an SPI pin, or the data of
-an APB read. Up to the first difference the vendor testbench would have sent exactly the same inputs.
-Reached is not wrong: the changed output may still be one the specification allows.
+mutant. A mutant is reached when an output differs in at least one run: IRQ, an SPI pin, or the data of an
+APB read. Values that are unknown in the recording do not count. Up to the first difference the vendor
+testbench would have sent exactly the same inputs. Reached is not wrong: the changed output may still be one
+the specification allows.
 
 The replay on the unmodified design has to give the recorded outputs, or nothing is written.
 """
 import argparse
 import concurrent.futures
+import itertools
 import os
 import pathlib
 import shutil
@@ -57,14 +59,20 @@ def build(mutant):
     return work
 
 
+def visible(want, got):
+    """Is there a difference where the recorded value is known? Before the reset it is x, and x shows nothing."""
+    return any(a != b and any(p != q and p not in "xXzZ" for p, q in zip(a, b))
+               for a, b in itertools.zip_longest(want.splitlines(), got.splitlines(), fillvalue=""))
+
+
 def differs(work, run):
-    """Do the outputs of this design differ from the recorded ones?"""
+    """(any difference, a visible one) between the outputs of this design and the recorded ones."""
     out = work / f"{run.name}.txt"
     subprocess.run(["vvp", "-n", work / "replay.vvp", f"+IN={run / 'inputs.txt'}", f"+OUT={out}"],
                    check=True, capture_output=True)
-    same = out.read_bytes() == (run / "outputs.txt").read_bytes()
+    want, got = (run / "outputs.txt").read_text(), out.read_text()
     out.unlink()
-    return not same
+    return want != got, visible(want, got)
 
 
 def main():
@@ -84,11 +92,11 @@ def main():
     runs = record(args.vendor, args.jobs)
     works = [build(m) for m in [{"id": "baseline", "patch": None}, *mutants]]
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        base, *changed = [sum(row) for row in
-                          [list(pool.map(differs, [w] * len(runs), runs)) for w in works]]
-    if base:
-        sys.exit(f"reach.py: the replay does not reproduce {base} of {len(runs)} recordings")
-    rows = [{"id": m["id"], "changed": n, "runs": len(runs)} for m, n in zip(mutants, changed)]
+        base, *found = [list(pool.map(differs, [w] * len(runs), runs)) for w in works]
+    if wrong := sum(different for different, _ in base):          # exact, unknown values included
+        sys.exit(f"reach.py: the replay does not reproduce {wrong} of {len(runs)} recordings")
+    rows = [{"id": m["id"], "changed": sum(v for _, v in row), "runs": len(runs)}
+            for m, row in zip(mutants, found)]
     for r in rows:
         print(f"{r['id']:<8} {'reached    ' if r['changed'] else 'not reached'} {r['changed']}/{r['runs']}")
     results.write(args.json, {"suite": args.vendor, "mutants": rows})
