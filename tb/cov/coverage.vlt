@@ -1,0 +1,4 @@
+// coverage.vlt: code coverage of the DUT only; covergroups in tb/ are not affected
+`verilator_config
+coverage_off -file "*/uvm_*"
+coverage_off -file "tb/*"
