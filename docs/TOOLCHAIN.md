@@ -60,8 +60,9 @@ regex 2026.12.2.
 
 The vendor-testbench venv is no longer installed by hand: `vendor_tb/run.sh` creates it under
 `vendor_tb/work/venv` from `vendor_tb/requirements.txt` (both tracked), so `~/tools/venv-vendor-tb`
-is only the first host's copy. `~/tools/venv-rdl` does not exist on the second host yet; it is
-needed before `make ral` in M1.
+is only the first host's copy. `scripts/gen_ral.sh` (`make ral`) does the same for `~/tools/venv-rdl`
+from `scripts/ral-requirements.txt`. Checked 2026-12-25 on the second host: the pins install on
+Python 3.14.4 and the generated package compiles with Verilator 5.054 and verilator/uvm 656f20d.
 
 ## Vendor testbench source trees (pinned)
 
@@ -185,8 +186,7 @@ Build flags: `--binary --timing --vpi +incdir+src src/uvm_pkg.sv src/dpi/uvm_dpi
 Unverified: the original pip commands were not recorded; these reproduce the frozen package sets.
 
 ```bash
-python3 -m venv ~/tools/venv-rdl
-~/tools/venv-rdl/bin/python -m pip install -r requirements/venv-rdl.txt
+make ral                                 # builds ~/tools/venv-rdl on first use
 ~/tools/venv-rdl/bin/peakrdl --version   # expect: 1.5.0
 python3 -m venv ~/tools/venv-vendor-tb
 ~/tools/venv-vendor-tb/bin/python -m pip install -r requirements/venv-vendor-tb.txt
