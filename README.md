@@ -4,20 +4,22 @@
 
 SystemVerilog UVM environment for the efabless [EF_SPI](https://github.com/efabless/EF_SPI) SPI
 controller (APB wrapper), built and run entirely on open-source tools.
-It checks every bus read, the interrupt line and every SPI byte against a model written from the
-datasheet, and is measured on the same injected faults as the vendor's own testbench.
+It checks every bus read, every SPI byte, and the interrupt and chip-select lines in every clock
+against a model written from the datasheet, and is measured on the same injected faults as the vendor's own testbench.
 
 ## Results
 
 <!-- results:summary -->
 | Result | Value |
 | --- | --- |
-| Regression | 40 of 40 runs passed, 11 tests |
-| Functional coverage | 100.0 % (196 of 196 bins) |
-| Verification plan rows | 1 waived, 11 covered |
-| Code coverage | line 100.0 %, branch 98.9 %, toggle 95.3 % |
-| Mutants killed, this testbench | 16 of 17 |
-| Mutants killed, vendor testbench | 7 of 17 |
+| Regression | 49 of 49 runs passed, 13 tests |
+| Functional coverage | 100.0 % (206 of 206 bins) |
+| Verification plan rows | 1 waived, 13 covered |
+| Code coverage | line 100.0 %, branch 98.9 %, toggle 95.7 % |
+| Mutants killed, first set, this testbench | 16 of 17 |
+| Mutants killed, first set, vendor testbench | 7 of 17 |
+| Mutants killed, second set, this testbench | 10 of 12 |
+| Mutants killed, second set, vendor testbench | 3 of 12 |
 <!-- /results -->
 
 Coverage per plan row, method and limits are in the [report](docs/REPORT.md). The same data is on the
@@ -66,6 +68,11 @@ The vendor testbench passes despite the first two;
 
 ### Which mutants each testbench kills
 
+The first set has one fault per bug class. M16 showed a gap in the checks, and a review found six more. The
+checks for them were written after a second set of faults was frozen.
+
+**First set**
+
 <!-- results:killtable -->
 | Mutant | Class | This testbench | Checks that fired | Vendor testbench | Checks that fired |
 | --- | --- | --- | --- | --- | --- |
@@ -93,6 +100,33 @@ The vendor testbench passes despite the first two;
 - Killed by neither: M16
 <!-- /results -->
 
+**Second set**
+
+<!-- results:killtable2 -->
+| Mutant | Class | This testbench | Checks that fired | Vendor testbench | Checks that fired |
+| --- | --- | --- | --- | --- | --- |
+| N01 | interrupt line | killed (38 of 45 runs) | `SB_IRQ` | survived (0 of 18 runs) | - |
+| N02 | interrupt line | killed (38 of 45 runs) | `SB_IRQ` | survived (0 of 18 runs) | - |
+| N03 | chip select | killed (3 of 45 runs) | `SB_CSB` | survived (0 of 18 runs) | - |
+| N04 | chip select | killed (15 of 45 runs) | `SB_STATUS`, `SB_CSB`, `SB_BUSY`, `SB_MOSI`, `SB_RXDATA`, `SB_SCK`, `SB_DONE`, `SPI_PARTIAL`, `SB_LEVEL`, `REF_STIM`, `SPI_IDLE` | survived (0 of 18 runs) | - |
+| N05 | spi hold | killed (32 of 45 runs) | `SPI_HOLD` | survived (0 of 18 runs) | - |
+| N06 | spi hold | killed (43 of 45 runs) | `SPI_HOLD` | survived (0 of 18 runs) | - |
+| N07 | register decode | killed (3 of 45 runs) | `SB_STATUS`, `SB_BUSY`, `SB_REG`, `SB_LEVEL`, `SB_CSB`, `STALL`, `SB_DONE` | survived (0 of 18 runs) | - |
+| N08 | register decode | killed (3 of 45 runs) | `SB_DONE`, `SB_STATUS`, `SB_BUSY`, `SB_REG`, `SB_SCK` | survived (0 of 18 runs) | - |
+| N09 | reset during use | killed (6 of 45 runs) | `SB_REG`, `SB_IRQ`, `SB_FLAGS` | survived (0 of 18 runs) | - |
+| N10 | reset during use | killed (6 of 45 runs) | `SB_STATUS`, `SB_LEVEL`, `SB_FLAGS`, `SB_IRQ` | killed (18 of 18 runs) | `bus_apb_monitor` |
+| N11 | receive data | survived (0 of 45 runs) | - | killed (12 of 18 runs) | `scoreboard` |
+| N12 | receive data | survived (0 of 45 runs) | - | killed (12 of 18 runs) | `scoreboard` |
+
+- Killed by both testbenches: N10
+- Killed by this testbench only: N01, N02, N03, N04, N05, N06, N07, N08, N09
+- Killed by the vendor testbench only: N11, N12
+- Killed by neither: none
+<!-- /results -->
+
+N11 and N12 show only at PR = 2 and 3. `bug05_test` detects both, but it is not part of the kill suite; the
+[report](docs/REPORT.md) has the details.
+
 ## Device under test
 
 efabless [EF_SPI](https://github.com/efabless/EF_SPI) at a pinned commit, vendored unmodified in dut/ (see dut/UPSTREAM.md).
@@ -115,7 +149,8 @@ make lint                          # vendored RTL (warnings recorded) and tb/ (a
 make sim TEST=smoke_test SEED=1    # build once, run one test
 make regress N=20                  # whole suite in parallel, 20 random seeds
 make cov N=20                      # the same suite with functional and code coverage
-make killtable                     # both testbenches on every mutant
+make killtable                     # both testbenches on every mutant of the first set
+make killtable2                    # the same for the second set
 make repro                         # the DUT bugs above, on Icarus Verilog
 make vendor-tb                     # upstream cocotb testbench at its pinned commits
 ```

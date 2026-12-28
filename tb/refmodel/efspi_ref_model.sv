@@ -45,7 +45,7 @@ class efspi_ref_model extends uvm_object;
     reset();
   endfunction
 
-  virtual function void reset();
+  virtual function void reset(int unsigned cycle = 0);
     cfg    = '0;
     ctrl   = '0;
     pr     = 8'd2;
@@ -62,7 +62,7 @@ class efspi_ref_model extends uvm_object;
     blind         = 1'b0;
     sck_disturbed = 1'b0;
     settle_at     = NEVER;
-    now           = 0;
+    now           = cycle;
     ris_must      = '0;
     ris_may       = '0;
     foreach (since[f]) since[f] = NEVER;
@@ -156,6 +156,10 @@ class efspi_ref_model extends uvm_object;
       blind = 1'b0;
     end
     if (tx_q.size() == 0) settle();
+  endfunction
+
+  virtual function bit byte_on_pins();
+    return in_frame;
   endfunction
 
   virtual function int unsigned pending();

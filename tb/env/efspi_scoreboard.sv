@@ -1,7 +1,10 @@
-// efspi_scoreboard: compares every APB read, the interrupt line and every SPI byte with the model
+// efspi_scoreboard: compares every APB read, every SPI byte, and csb and the interrupt line in every
+// clock with the model
 `uvm_analysis_imp_decl(_apb)
 `uvm_analysis_imp_decl(_start)
 `uvm_analysis_imp_decl(_frame)
+`uvm_analysis_imp_decl(_apb_pins)
+`uvm_analysis_imp_decl(_spi_pins)
 
 class efspi_scoreboard extends uvm_scoreboard;
   `uvm_component_utils(efspi_scoreboard)
@@ -9,17 +12,26 @@ class efspi_scoreboard extends uvm_scoreboard;
   uvm_analysis_imp_apb #(apb_item, efspi_scoreboard)    apb_imp;
   uvm_analysis_imp_start #(spi_frame, efspi_scoreboard) start_imp;
   uvm_analysis_imp_frame #(spi_frame, efspi_scoreboard) frame_imp;
+  uvm_analysis_imp_apb_pins #(apb_pins_t, efspi_scoreboard) apb_pins_imp;
+  uvm_analysis_imp_spi_pins #(spi_pins_t, efspi_scoreboard) spi_pins_imp;
   uvm_analysis_port #(efspi_state)                      state_ap;
 
   efspi_ref_model model;
   int unsigned    n_mosi, n_miso, n_reads;                // comparisons made
   int unsigned    n_bug07;                                // reads explained by BUG-07
 
+  local bit          in_reset = 1'b1;                     // the power-up reset interrupts nothing
+  local bit          irq_wrong, csb_wrong;                // report a wrong level once, not in every clock
+  local bit          last_ss;                             // CTRL.SS before the write in cycle ctrl_at
+  local int unsigned ctrl_at, clear_at;                   // cycle of the last CTRL and IC write
+
   function new(string name, uvm_component parent);
     super.new(name, parent);
     apb_imp   = new("apb_imp", this);
     start_imp = new("start_imp", this);
     frame_imp = new("frame_imp", this);
+    apb_pins_imp = new("apb_pins_imp", this);
+    spi_pins_imp = new("spi_pins_imp", this);
     state_ap  = new("state_ap", this);
   endfunction
 
@@ -48,23 +60,55 @@ class efspi_scoreboard extends uvm_scoreboard;
                                      frame.sck_period, model.sck_period(), model.pr))
   endfunction
 
+  // The monitors run in any order, so csb can arrive before or after a CTRL write of the same clock
+  virtual function void write_spi_pins(spi_pins_t pins);
+    bit ss    = pins.cycle == ctrl_at ? last_ss : model.ctrl[0];
+    bit wrong = pins.csb == ss;
+    if (wrong && !csb_wrong)
+      `uvm_error("SB_CSB", $sformatf("csb is %0d with CTRL.SS = %0d, cycle %0d", pins.csb, ss, pins.cycle))
+    csb_wrong = wrong;
+  endfunction
+
   // APB side
+
+  virtual function void write_apb_pins(apb_pins_t pins);
+    if (pins.in_reset) begin
+      if (!in_reset) publish_reset();
+      model.reset(pins.cycle);
+      ctrl_at  = 0;
+      clear_at = 0;
+    end else begin
+      model.advance(pins.cycle);
+      check_irq(pins.irq, pins.cycle);
+    end
+    in_reset = pins.in_reset;
+  endfunction
 
   virtual function void write_apb(apb_item item);
     model.advance(item.cycle);
-    check_irq(item.irq);
-    if (item.write) model.write(item.addr[15:0], item.data);
+    if (item.write) begin
+      if (item.addr[15:0] == 16'h000c) begin
+        last_ss = model.ctrl[0];
+        ctrl_at = item.cycle;
+      end
+      if (item.addr[15:0] == 16'hff0c) clear_at = item.cycle;
+      model.write(item.addr[15:0], item.data);
+    end
     else check_read(item.addr[15:0], item.data);
     publish(item);
   endfunction
 
-  virtual function void check_irq(bit irq);
+  virtual function void check_irq(bit irq, int unsigned cycle);
     bit [5:0] must, may;
+    bit       high, low;
     model.ris_range(must, may);
-    if (irq && (may & model.im) == 0)
+    high = irq && (may & model.im) == 0 && cycle > clear_at + 1;   // a clear takes one clock to show
+    low  = !irq && (must & model.im) != 0;
+    if (high && !irq_wrong)
       `uvm_error("SB_IRQ", $sformatf("irq is high, but no enabled flag is set (IM = 0x%02h)", model.im))
-    if (!irq && (must & model.im) != 0)
+    if (low && !irq_wrong)
       `uvm_error("SB_IRQ", $sformatf("irq is low with enabled flags 0x%02h set", must & model.im))
+    irq_wrong = high || low;
   endfunction
 
   virtual function void check_read(bit [15:0] addr, bit [31:0] data);
@@ -98,7 +142,10 @@ class efspi_scoreboard extends uvm_scoreboard;
       return;
     end
     n_miso++;
-    if (data != 32'(want))
+    if (data == 32'(want)) return;
+    if (model.pr < 4 && data[31:8] == 0 && data[6:0] == want[7:1]) // BUG-05 exactly; bit 7 is the MISO level before
+      `uvm_error("SB_RXLATE", $sformatf("RXDATA reads 0x%0h, 0x%02h one bit late", data, want))
+    else
       `uvm_error("SB_RXDATA", $sformatf("RXDATA reads 0x%0h, expected 0x%02h", data, want))
   endfunction
 
@@ -172,12 +219,24 @@ class efspi_scoreboard extends uvm_scoreboard;
     return $sformatf("TX %0d to %0d, RX %0d to %0d", tx_lo, tx_hi, rx_lo, rx_hi);
   endfunction
 
+  // The state a reset interrupts
+  virtual function void publish_reset();
+    efspi_state state = snapshot();
+    state.in_reset = 1'b1;
+    state_ap.write(state);
+  endfunction
+
   virtual function void publish(apb_item item);
-    efspi_state state = efspi_state::type_id::create("state");
+    efspi_state state = snapshot();
     state.write  = item.write;
     state.addr   = item.addr[15:0];
     state.data   = item.data;
     state.irq    = item.irq;
+    state_ap.write(state);
+  endfunction
+
+  virtual function efspi_state snapshot();
+    efspi_state state = efspi_state::type_id::create("state");
     state.mode   = model.cfg;
     state.pr     = model.pr;
     state.ctrl   = model.ctrl;
@@ -187,7 +246,8 @@ class efspi_scoreboard extends uvm_scoreboard;
     state.im     = model.im;
     model.tx_range(state.tx_lo, state.tx_hi);
     model.rx_range(state.rx_lo, state.rx_hi);
-    state_ap.write(state);
+    state.on_pins = model.byte_on_pins();
+    return state;
   endfunction
 
   virtual function void check_phase(uvm_phase phase);

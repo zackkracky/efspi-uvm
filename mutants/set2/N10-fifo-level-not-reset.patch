@@ -1,0 +1,23 @@
+# id: N10
+# class: reset during use
+# file: dut/EF_IP_UTIL/hdl/ef_util_lib.v:183
+# description: FIFO level is 0 at power-up, but the reset does not clear it
+--- a/dut/EF_IP_UTIL/hdl/ef_util_lib.v
++++ b/dut/EF_IP_UTIL/hdl/ef_util_lib.v
+@@ -180,7 +180,7 @@
+     reg [AW-1:0]  r_ptr_succ;
+ 
+     // Level
+-    reg [AW-1:0] level_reg;
++    reg [AW-1:0] level_reg = 'd0;
+     reg [AW-1:0] level_next;      
+     reg full_reg;
+     reg empty_reg;
+@@ -205,7 +205,6 @@
+                 r_ptr_reg <= 'b0;
+                 full_reg  <= 1'b0;
+                 empty_reg <= 1'b1;
+-                level_reg <= 'd0;
+             end
+         else if(flush)
+             begin

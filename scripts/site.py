@@ -253,13 +253,13 @@ def ratios(data):
         rows.append(("Functional bins hit", *(data["coverage"]["functional"][k] for k in ("hit", "bins"))))
         rows += [(f"Code coverage, {k}", *(data["coverage"]["code"][k][n] for n in ("hit", "total")))
                  for k in report.KINDS]
-    if data["killtable"]:
-        for suite, name in report.SUITES.items():
-            hit, ran = report.killed(data["killtable"]["mutants"], suite)
+    for kind, which in report.KILLS.items():
+        for suite, name in report.SUITES.items() if data[kind] else ():
+            hit, ran = report.killed(data[kind]["mutants"], suite)
             if ran:
-                rows.append((f"Mutants killed, {name.lower()}", hit, ran))
+                rows.append((f"Mutants killed, {which}, {name.lower()}", hit, ran))
             else:
-                absent.append(f"Mutants, {name.lower()}: not run yet.")
+                absent.append(f"Mutants, {which}, {name.lower()}: not run yet.")
     return rows, absent
 
 
@@ -337,14 +337,21 @@ def coverage_page(data):
 
 
 def mutants_page(data):
-    kills = data["killtable"]
-    body = "<h1>Mutants killed by each testbench</h1>\n"
+    body = ("<h1>Mutants killed by each testbench</h1>\n"
+            "<p>Each mutant is one deliberate fault in a copy of the design. Each set was frozen and hashed before "
+            "either testbench ran it. A testbench kills a mutant when at least one of its runs fails.</p>\n"
+            "<p>The first set was measured before the checks were extended, the second one after that. It holds "
+            "faults in the areas where the first version of this testbench was blind.</p>\n")
+    return body + "".join(kill_section(data, kind, which) for kind, which in report.KILLS.items())
+
+
+def kill_section(data, kind, which):
+    kills = data[kind]
+    body = f'<h2 id="{kind}">{which.capitalize()}</h2>\n'
     if not kills:
-        return body + missing("killtable")
+        return body + missing(kind)
     mutants, rows = kills["mutants"], []
-    body += ("<p>Each mutant is one deliberate fault in a copy of the design. The set was frozen and hashed before "
-             "either testbench ran it. A testbench kills a mutant when at least one of its runs fails.</p>\n"
-             + trace(mutants) + kill_groups(mutants))
+    body += trace(mutants) + kill_groups(mutants)
     for m in mutants:
         row = [esc(m["id"]), esc(m["class"]), f"{esc(m['description'])}<br>{code(m['file'])}"]
         for suite in report.SUITES:
@@ -352,10 +359,10 @@ def mutants_page(data):
             row += [verdict(m, suite) + (f"<br>{s['failed']} of {s['runs']} runs failed" if s else ""),
                     fired(s["checks"]) if s else "–"]
         rows.append(row)
-    body += '<h2 id="table">Kill table</h2>\n' + table(
+    body += table(
         "Verdict per mutant, with the checks that fired and how often",
         ["Mutant", "Class", "Change", "This testbench", "Checks", "Vendor testbench", "Checks"], rows)
-    return body + '<h2 id="suites">Tests in each suite</h2>\n' + table(
+    return body + table(
         "Tests and seeds run on every mutant", ["Testbench", "Tests and seeds"],
         [[esc(name), " ".join(map(code, kills["suites"][s])) or "–"] for s, name in report.SUITES.items()
          if s in kills["suites"]])

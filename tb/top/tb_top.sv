@@ -18,9 +18,12 @@ module tb_top;
 
   initial begin
     presetn = 1'b1;                                       // high first: the reset needs a falling edge
-    #1 presetn = 1'b0;                                    // docs/TOOL_GAPS.md row 9
-    repeat (RESET_CYCLES) @(posedge pclk);
-    #1 presetn = 1'b1;
+    forever begin
+      #1 presetn = 1'b0;                                  // docs/TOOL_GAPS.md row 9
+      repeat (RESET_CYCLES) @(posedge pclk);
+      #1 presetn = 1'b1;
+      do @(posedge pclk); while (!u_apb_if.reset_req);
+    end
   end
 
   apb_if u_apb_if (.pclk, .presetn);

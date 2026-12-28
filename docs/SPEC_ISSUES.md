@@ -108,6 +108,14 @@ README line numbers refer to README.md at 33584f0. The PDF repeats the README ta
 - Model resolution: done may read 1 only between the end of a byte and idle. `ctrl_test` requires that polling at PR = 16 sees it.
 - Upstream issue: none
 
+## SI-12 Access to an address outside the register map
+- Status: confirmed
+- Spec: the register table lists 17 offsets. Nothing describes the addresses between them.
+- Ambiguity: a write could be ignored or reach a register through incomplete decoding; read data is not defined.
+- RTL behaviour: the wrapper compares PADDR[15:0] with each offset, so a write in between is ignored (`addr_test`). PADDR[31:16] is not decoded.
+- Model resolution: a write to an unlisted offset changes nothing. Read data is not compared, and PADDR[31:16] stays 0.
+- Upstream issue: none
+
 ## Entry template
 ## SI-NN Title
 - Status:

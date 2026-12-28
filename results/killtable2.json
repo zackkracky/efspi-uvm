@@ -1,0 +1,303 @@
+{
+ "meta": {
+  "command": "mutate.py --set mutants/set2 --own reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 ctrl_test:1-3 addr_test:1-3 reset_test:1-6 random_test:1-20 --vendor spi_pr_test:1-6 MOSI_stress_test:1-3 MISO_stress_test:1-3 MISO_MOSI_test:1-3 spi_rx_dis_test:1-3 --jobs 10 --json results/killtable2.json",
+  "commit": "feb0a7c415facea6acce461fa188a6f26b369aa4",
+  "date": "2026-12-27 19:26 UTC",
+  "tools": {
+   "verilator": "Verilator 5.054 2026-11-01 rev v5.054",
+   "uvm": "verilator/uvm 656f20d (IEEE 1800.2-2020)",
+   "z3": "Z3 version 5.3.3 - 64 bit - build hashcode 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e",
+   "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+   "python": "3.14.4"
+  }
+ },
+ "suites": {
+  "own": [
+   "reg_reset_test:1",
+   "reg_bit_bash_test:1",
+   "smoke_test:1-2",
+   "fifo_test:1-3",
+   "irq_test:1-6",
+   "ctrl_test:1-3",
+   "addr_test:1-3",
+   "reset_test:1-6",
+   "random_test:1-20"
+  ],
+  "vendor": [
+   "spi_pr_test:1-6",
+   "MOSI_stress_test:1-3",
+   "MISO_stress_test:1-3",
+   "MISO_MOSI_test:1-3",
+   "spi_rx_dis_test:1-3"
+  ]
+ },
+ "mutants": [
+  {
+   "id": "N01",
+   "class": "interrupt line",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:232",
+   "description": "IRQ is high only while PSEL is high",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_IRQ": 24749
+    },
+    "failed": 38,
+    "runs": 45
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "N02",
+   "class": "interrupt line",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:232",
+   "description": "IRQ follows the flags only when a transfer starts",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_IRQ": 325
+    },
+    "failed": 38,
+    "runs": 45
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "N03",
+   "class": "chip select",
+   "file": "dut/EF_SPI/hdl/rtl/EF_SPI.v:86",
+   "description": "csb goes low for every byte, also when CTRL.SS is 0",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_CSB": 36
+    },
+    "failed": 3,
+    "runs": 45
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "N04",
+   "class": "chip select",
+   "file": "dut/EF_SPI/hdl/rtl/EF_SPI.v:86",
+   "description": "csb is released while CTRL.enable is 0, whatever SS is",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_CSB": 36,
+     "SPI_PARTIAL": 3,
+     "SPI_IDLE": 1,
+     "SB_STATUS": 46,
+     "SB_MOSI": 9,
+     "SB_SCK": 7,
+     "SB_DONE": 6,
+     "SB_BUSY": 24,
+     "SB_RXDATA": 9,
+     "SB_LEVEL": 3,
+     "REF_STIM": 3
+    },
+    "failed": 15,
+    "runs": 45
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "N05",
+   "class": "spi hold",
+   "file": "dut/EF_SPI/hdl/rtl/EF_SPI.v:88",
+   "description": "MOSI is inverted for one clock after each sampling edge when PR >= 8",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SPI_HOLD": 38926
+    },
+    "failed": 32,
+    "runs": 45
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "N06",
+   "class": "spi hold",
+   "file": "dut/EF_SPI/hdl/rtl/spi_master.v:113",
+   "description": "MOSI shifts one clock after the sampling edge instead of on the shift edge",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SPI_HOLD": 11919
+    },
+    "failed": 43,
+    "runs": 45
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "N07",
+   "class": "register decode",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:123",
+   "description": "address bit 5 is ignored for CTRL, so a write to 0x2c changes it",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_CSB": 3,
+     "SB_REG": 42,
+     "SB_DONE": 1,
+     "SB_LEVEL": 36,
+     "SB_STATUS": 60036,
+     "SB_BUSY": 60033,
+     "STALL": 3
+    },
+    "failed": 3,
+    "runs": 45
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "N08",
+   "class": "register decode",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:129",
+   "description": "address bits 15 to 12 are ignored for PR, so a write to 0x1010 changes it",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_REG": 39,
+     "SB_SCK": 9,
+     "SB_STATUS": 85,
+     "SB_DONE": 94,
+     "SB_BUSY": 60
+    },
+    "failed": 3,
+    "runs": 45
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "N09",
+   "class": "reset during use",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:182",
+   "description": "IM is 0 at power-up, but PRESETn does not clear it",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_REG": 72,
+     "SB_IRQ": 62,
+     "SB_FLAGS": 55
+    },
+    "failed": 6,
+    "runs": 45
+   },
+   "vendor": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 18
+   }
+  },
+  {
+   "id": "N10",
+   "class": "reset during use",
+   "file": "dut/EF_IP_UTIL/hdl/ef_util_lib.v:183",
+   "description": "FIFO level is 0 at power-up, but the reset does not clear it",
+   "own": {
+    "killed": true,
+    "checks": {
+     "SB_STATUS": 485,
+     "SB_FLAGS": 68,
+     "SB_LEVEL": 134,
+     "SB_IRQ": 2
+    },
+    "failed": 6,
+    "runs": 45
+   },
+   "vendor": {
+    "killed": true,
+    "checks": {
+     "bus_apb_monitor": 18
+    },
+    "failed": 18,
+    "runs": 18
+   }
+  },
+  {
+   "id": "N11",
+   "class": "receive data",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:290",
+   "description": "the upper four bits of RXDATA are inverted at PR = 2 and 3, on top of BUG-05",
+   "own": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 45
+   },
+   "vendor": {
+    "killed": true,
+    "checks": {
+     "scoreboard": 35
+    },
+    "failed": 12,
+    "runs": 18
+   }
+  },
+  {
+   "id": "N12",
+   "class": "receive data",
+   "file": "dut/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_APB.v:290",
+   "description": "RXDATA is two bits late at PR = 2 and 3 instead of the one of BUG-05",
+   "own": {
+    "killed": false,
+    "checks": {},
+    "failed": 0,
+    "runs": 45
+   },
+   "vendor": {
+    "killed": true,
+    "checks": {
+     "scoreboard": 35
+    },
+    "failed": 12,
+    "runs": 18
+   }
+  }
+ ]
+}

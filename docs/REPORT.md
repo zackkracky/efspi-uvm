@@ -7,12 +7,14 @@ The tables in sections 1, 4 and 6 are written by `make report` from the JSON fil
 <!-- results:summary -->
 | Result | Value |
 | --- | --- |
-| Regression | 40 of 40 runs passed, 11 tests |
-| Functional coverage | 100.0 % (196 of 196 bins) |
-| Verification plan rows | 1 waived, 11 covered |
-| Code coverage | line 100.0 %, branch 98.9 %, toggle 95.3 % |
-| Mutants killed, this testbench | 16 of 17 |
-| Mutants killed, vendor testbench | 7 of 17 |
+| Regression | 49 of 49 runs passed, 13 tests |
+| Functional coverage | 100.0 % (206 of 206 bins) |
+| Verification plan rows | 1 waived, 13 covered |
+| Code coverage | line 100.0 %, branch 98.9 %, toggle 95.7 % |
+| Mutants killed, first set, this testbench | 16 of 17 |
+| Mutants killed, first set, vendor testbench | 7 of 17 |
+| Mutants killed, second set, this testbench | 10 of 12 |
+| Mutants killed, second set, vendor testbench | 3 of 12 |
 <!-- /results -->
 
 The design has bugs, which were found by reading the specification against the RTL and then confirmed in simulation. [BUG_LOG](BUG_LOG.md) lists them. Each has a reproduction that runs on Icarus Verilog without UVM (`make repro`). The vendor testbench passes even though BUG-05 and BUG-06 are present, and BUG-09 and BUG-10 explain why.
@@ -49,7 +51,12 @@ flowchart LR
 - Two timing allowances were sized from the design: how long a byte may take to enter or leave a FIFO, and how long a flag may take to show. The specification gives no latency for either.
 - Neither bus shows the exact clock in which a byte enters or leaves a FIFO. The model therefore keeps a range of possible FIFO levels while a byte moves, and the scoreboard accepts any value in that range.
 
-To measure what the checks can catch, single faults (mutants) are put into copies of the design. The set was frozen and its hashes were committed before either testbench ran on it. A testbench kills a mutant when at least one of its runs fails. No check was changed after the freeze, so a mutant that survives is reported as a survivor.
+To measure what the checks can catch, single faults (mutants) are put into copies of the design. A testbench kills a mutant when at least one of its runs fails. There are two sets, and each was frozen, with its hashes committed, before either testbench ran on it:
+
+- The first set (M01 to M17) has one fault per bug class. It was measured with the checks as they were at the freeze.
+- A review then found faults those checks could not see. The second set (N01 to N12) was frozen first, and the missing checks were written after that.
+
+No check was changed after a set was measured, so a mutant that survives is reported as a survivor.
 
 ## 4. Measurements
 
@@ -59,16 +66,18 @@ To measure what the checks can catch, single faults (mutants) are put into copie
 | Test | Runs | Passed | Failing seeds | Checks that fired | Seconds |
 | --- | --- | --- | --- | --- | --- |
 | `hello_test` | 1 | 1 | - | - | 0.0 |
-| `reg_reset_test` | 1 | 1 | - | - | 0.2 |
-| `reg_bit_bash_test` | 1 | 1 | - | - | 1.3 |
-| `smoke_test` | 2 | 2 | - | - | 1.2 |
-| `fifo_test` | 3 | 3 | - | - | 10.8 |
-| `irq_test` | 6 | 6 | - | - | 4.2 |
-| `ctrl_test` | 3 | 3 | - | - | 14.3 |
-| `bug05_test` | 1 | 1 | - | - | 0.9 |
+| `reg_reset_test` | 1 | 1 | - | - | 0.1 |
+| `reg_bit_bash_test` | 1 | 1 | - | - | 0.9 |
+| `smoke_test` | 2 | 2 | - | - | 1.0 |
+| `fifo_test` | 3 | 3 | - | - | 8.3 |
+| `irq_test` | 6 | 6 | - | - | 4.0 |
+| `ctrl_test` | 3 | 3 | - | - | 13.5 |
+| `addr_test` | 3 | 3 | - | - | 1.8 |
+| `reset_test` | 6 | 6 | - | - | 12.7 |
+| `bug05_test` | 1 | 1 | - | - | 0.8 |
 | `bug06_test` | 1 | 1 | - | - | 0.2 |
-| `bug08_test` | 1 | 1 | - | - | 0.7 |
-| `random_test` | 20 | 20 | - | - | 117.4 |
+| `bug08_test` | 1 | 1 | - | - | 0.5 |
+| `random_test` | 20 | 20 | - | - | 100.4 |
 <!-- /results -->
 
 ### Coverage by verification plan row
@@ -82,6 +91,8 @@ The rows are defined in [VPLAN](VPLAN.md).
 | REG-02 | Access policy of every field | 24 of 24 | 100.0 % | covered |
 | REG-03 | PR prescaler, SCK = clk / PR, PR >= 2 | 6 of 6 | 100.0 % | covered |
 | REG-04 | GCLK enables the core clock | 2 of 2 | 100.0 % | covered |
+| REG-05 | Addresses outside the register map | 3 of 3 | 100.0 % | covered |
+| RST-01 | Reset during traffic | 7 of 7 | 100.0 % | covered |
 | SPI-01 | TX path: TXDATA write to MOSI byte, 4 CPOL/CPHA modes | 34 of 34 | 100.0 % | covered |
 | SPI-02 | RX path: MISO byte to RXDATA, 4 modes, rx_en | 36 of 36 | 100.0 % | covered |
 | SPI-03 | SS and enable control | 4 of 4 | 100.0 % | covered |
@@ -95,18 +106,18 @@ The rows are defined in [VPLAN](VPLAN.md).
 | --- | --- | --- |
 | Line | 84 of 84 | 100.0 % |
 | Branch | 95 of 96 | 98.9 % |
-| Toggle | 1247 of 1308 | 95.3 % |
+| Toggle | 1253 of 1308 | 95.7 % |
 <!-- /results -->
 
 Power-up values are 0 in the coverage run, because random ones would count as toggles. The branch and toggle points it misses cannot be reached with legal traffic:
 
 - `ef_util_lib.v:250`, the `else` of `if(~full_reg)`: line 198 already gates the write with `~full_reg`.
-- `PADDR` bits 0, 1, 5 to 7 and 16 to 31: no register address uses them.
+- `PADDR` bits 0 and 1: every access is word aligned. Bits 16 to 31: the design decodes only the lower 16.
 - `PREADY` is tied to 1. The upper bits of `PRDATA` change only for the fixed `0xDEADBEEF` reply to a write-only address, and the missing ones are its zeros.
 - `rst_n` of the clock gate cell: the APB wrapper leaves it unconnected (`EF_SPI_APB.v:67-73`).
 - `shift_count[4]` in `spi_master.v`: the counter stops at 15.
 
-### Mutants
+### Mutants, first set
 
 <!-- results:killtable -->
 | Mutant | Class | This testbench | Checks that fired | Vendor testbench | Checks that fired |
@@ -135,11 +146,45 @@ Power-up values are 0 in the coverage run, because random ones would count as to
 - Killed by neither: M16
 <!-- /results -->
 
-M16 survives both testbenches, and here that is a gap in the checks of this one. With M16, csb goes high between bytes although CTRL.SS stays 1. The SPI monitor reports csb rising inside a byte, but accepts it between two bytes, and the scoreboard never compares csb with SS. The set was frozen before the run, so the check was not added afterwards.
+M16 survives both testbenches, and here that is a gap in the checks of this one. With M16, csb goes high between bytes although CTRL.SS stays 1. The SPI monitor reports csb rising inside a byte, but accepts it between two bytes, and the scoreboard never compares csb with SS. The check was added later, together with the second set, and it does fire on M16. The table keeps the result measured before that.
 
 The kills do not all have the same quality. The vendor testbench kills M15 because a sequence fails, not because it compares received data with rx_en.
 
 The vendor sequences never access the interrupt, threshold and flush registers, and they never select mode 1 ([VENDOR_TB_REVIEW](VENDOR_TB_REVIEW.md)). When a vendor run lets a mutant in one of those areas survive, the cause is missing stimulus. The vendor testbench runs on Icarus Verilog and this one on Verilator, so the report compares kills and does not compare code coverage.
+
+### Mutants, second set
+
+<!-- results:killtable2 -->
+| Mutant | Class | This testbench | Checks that fired | Vendor testbench | Checks that fired |
+| --- | --- | --- | --- | --- | --- |
+| N01 | interrupt line | killed (38 of 45 runs) | `SB_IRQ` | survived (0 of 18 runs) | - |
+| N02 | interrupt line | killed (38 of 45 runs) | `SB_IRQ` | survived (0 of 18 runs) | - |
+| N03 | chip select | killed (3 of 45 runs) | `SB_CSB` | survived (0 of 18 runs) | - |
+| N04 | chip select | killed (15 of 45 runs) | `SB_STATUS`, `SB_CSB`, `SB_BUSY`, `SB_MOSI`, `SB_RXDATA`, `SB_SCK`, `SB_DONE`, `SPI_PARTIAL`, `SB_LEVEL`, `REF_STIM`, `SPI_IDLE` | survived (0 of 18 runs) | - |
+| N05 | spi hold | killed (32 of 45 runs) | `SPI_HOLD` | survived (0 of 18 runs) | - |
+| N06 | spi hold | killed (43 of 45 runs) | `SPI_HOLD` | survived (0 of 18 runs) | - |
+| N07 | register decode | killed (3 of 45 runs) | `SB_STATUS`, `SB_BUSY`, `SB_REG`, `SB_LEVEL`, `SB_CSB`, `STALL`, `SB_DONE` | survived (0 of 18 runs) | - |
+| N08 | register decode | killed (3 of 45 runs) | `SB_DONE`, `SB_STATUS`, `SB_BUSY`, `SB_REG`, `SB_SCK` | survived (0 of 18 runs) | - |
+| N09 | reset during use | killed (6 of 45 runs) | `SB_REG`, `SB_IRQ`, `SB_FLAGS` | survived (0 of 18 runs) | - |
+| N10 | reset during use | killed (6 of 45 runs) | `SB_STATUS`, `SB_LEVEL`, `SB_FLAGS`, `SB_IRQ` | killed (18 of 18 runs) | `bus_apb_monitor` |
+| N11 | receive data | survived (0 of 45 runs) | - | killed (12 of 18 runs) | `scoreboard` |
+| N12 | receive data | survived (0 of 45 runs) | - | killed (12 of 18 runs) | `scoreboard` |
+
+- Killed by both testbenches: N10
+- Killed by this testbench only: N01, N02, N03, N04, N05, N06, N07, N08, N09
+- Killed by the vendor testbench only: N11, N12
+- Killed by neither: none
+<!-- /results -->
+
+The set covers the areas where the review found the first version of the checks blind. Six of its mutants are faults that version was shown to miss (N01, N03, N05, N07, N09, N11), and the other six are variants of them. The same person wrote the mutants and then the checks, so this table shows that the gaps are closed. It does not measure how well the testbench finds unknown bugs.
+
+N11 and N12 survive here because of the suite, not because of the check. They corrupt received data only at PR = 2 and 3, and random traffic does not receive at those values because of BUG-05. The test that does, `bug05_test`, is left out of the kill suite like the other `bugNN_test` tests. It fails on both mutants when it is run on them:
+
+```bash
+scripts/mutate.py --set mutants/set2 --only N11 --own bug05_test:1
+```
+
+The suite was fixed before the run, so the two stay survivors. The vendor testbench kills them because it receives at PR = 2, where its slave timing hides BUG-05 (BUG-09).
 
 ## 5. Limits
 
@@ -148,7 +193,7 @@ The vendor sequences never access the interrupt, threshold and flush registers, 
 - For odd prescaler values the design divides by one less than the specification says. The SCK check accepts this, and SPEC_ISSUES SI-03 records the waiver.
 - A full FIFO makes the design report the wrong level and threshold flags (BUG-07). The scoreboard accepts and counts those reads, so a second fault that looks exactly the same at 16 bytes would be missed.
 - Received data is checked in random traffic from PR = 4 upwards, because BUG-05 corrupts it at 2 and 3. `bug05_test` covers those two values.
-- The mutants were chosen for this project from the RTL, one per bug class. They are not a random sample, so a kill rate compares two testbenches on this set and does not predict how many real bugs either would find.
+- The mutants were chosen for this project from the RTL. They are not a random sample, so a kill rate compares two testbenches on this set and does not predict how many real bugs either would find.
 - Every mutant was shown to differ from the original in a separate bench, so a survivor is a miss and not an equivalent design.
 - Icarus has four logic states and Verilator two. The vendor APB monitor reports an unknown read value as an error, which can kill a mutant that this testbench sees only as a wrong value.
 - Only one parameter set was verified: an 8-bit prescaler and 16-entry FIFOs.
@@ -156,30 +201,28 @@ The vendor sequences never access the interrupt, threshold and flush registers, 
 
 ### Blind spots found by review
 
-After the kill table was complete, the checks were reviewed for faults they cannot see. Each suspicion was
-tried as a fault in a scratch copy of the design. All 40 runs of the suite pass with every one of them. They
-are not part of the frozen set and not counted in the kill rate.
+After the first kill table was complete, the checks were reviewed for faults they could not see. Each suspicion
+was tried as a fault in a scratch copy of the design, and all 40 runs of the suite passed with every one of them.
+These checks were added:
 
-| Fault that goes unnoticed | Why |
-|---|---|
-| IRQ is high only during APB transfers | the line is sampled only when a transfer completes |
-| csb goes low while CTRL.SS = 0 | csb is never compared with SS, the same gap as M16 |
-| MOSI glitches one clock after the sampling edge | MOSI is compared at the sampling edge only |
-| CTRL is also written at 0x2c | no test accesses an address outside the register map |
-| IM keeps its value through a reset | reset is applied once, before any traffic |
-| RXDATA has further wrong bits at PR = 2 and 3 | `bug05_test` accepts any wrong RXDATA value, not only the late bit of BUG-05 |
-
-The vendor reference model does report a byte sent while CTRL.SS = 0. The faults were not run on the vendor
-testbench.
+| Fault that went unnoticed | Check added | Mutants |
+|---|---|---|
+| IRQ is high only during APB transfers | `SB_IRQ` compares the line with the model in every clock | N01, N02 |
+| csb goes low while CTRL.SS = 0 | `SB_CSB` compares csb with SS in every clock | N03, N04, M16 |
+| MOSI glitches one clock after the sampling edge | `SPI_HOLD` covers the time up to the next shift edge | N05, N06 |
+| CTRL is also written at 0x2c | `addr_test` writes one address bit away from every register | N07, N08 |
+| IM keeps its value through a reset | `reset_test` resets at random moments during traffic | N09, N10 |
+| RXDATA has further wrong bits at PR = 2 and 3 | `bug05_test` accepts only a byte that is exactly one bit late | N11, N12 |
 
 ## 6. Commits and tool versions
 
 <!-- results:versions -->
 | File | Command | Commit | Date |
 | --- | --- | --- | --- |
-| results/regress.json | `regress.py --bin build/sim/sim --jobs 12 --json results/regress.json hello_test:1 reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 ctrl_test:1-3 bug05_test:1 bug06_test:1 bug08_test:1 random_test:1-20` | `10326983ba3a` | 2026-12-25 11:56 UTC |
-| results/coverage.json | `coverage.py build/covlogs/*.dat --json results/coverage.json` | `10326983ba3a` | 2026-12-25 11:56 UTC |
+| results/regress.json | `regress.py --bin build/sim/sim --jobs 8 --json results/regress.json hello_test:1 reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 ctrl_test:1-3 addr_test:1-3 reset_test:1-6 bug05_test:1 bug06_test:1 bug08_test:1 random_test:1-20` | `feb0a7c415fa` | 2026-12-27 18:35 UTC |
+| results/coverage.json | `coverage.py build/covlogs/*.dat --json results/coverage.json` | `feb0a7c415fa` | 2026-12-27 18:37 UTC |
 | results/killtable.json | `mutate.py --own reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 ctrl_test:1-3 random_test:1-20 --vendor spi_pr_test:1-6 MOSI_stress_test:1-3 MISO_stress_test:1-3 MISO_MOSI_test:1-3 spi_rx_dis_test:1-3 --jobs 12 --json results/killtable.json` | `10326983ba3a` | 2026-12-27 01:28 UTC |
+| results/killtable2.json | `mutate.py --set mutants/set2 --own reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 ctrl_test:1-3 addr_test:1-3 reset_test:1-6 random_test:1-20 --vendor spi_pr_test:1-6 MOSI_stress_test:1-3 MISO_stress_test:1-3 MISO_MOSI_test:1-3 spi_rx_dis_test:1-3 --jobs 10 --json results/killtable2.json` | `feb0a7c415fa` | 2026-12-27 19:26 UTC |
 
 | Tool | Version |
 | --- | --- |
@@ -188,11 +231,13 @@ testbench.
 | z3 | Z3 version 5.3.3 - 64 bit - build hashcode 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e |
 | iverilog | Icarus Verilog version 12.0 (stable) () |
 | python | 3.14.4 |
+
+The files above were measured at different commits.
 <!-- /results -->
 
 ## 7. Next steps
 
-- Close these blind spots and M16, and measure the new checks on a new, separately frozen set of mutants.
+- Add `bug05_test` to the kill suite, and measure it on a new set of mutants that somebody else writes.
 - Run the same regression on a commercial simulator and report it under that simulator's name.
 - Report the design bugs upstream, each with its reproduction.
 - Add the items listed as out of scope in [VPLAN](VPLAN.md).
