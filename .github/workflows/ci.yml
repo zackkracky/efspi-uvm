@@ -1,10 +1,41 @@
 name: ci
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [main]          # PRs cover branches; avoids a duplicate run per push to an open PR
+  pull_request:
+  workflow_dispatch:          # manual run from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true    # a new push cancels the stale run on the same branch
+
 jobs:
-  smoke:
+  smoke:                      # job name is the status check: do not rename
     name: smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Placeholder until the Verilator flow lands
-        run: echo "smoke placeholder"
+
+      - name: Install simulators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends verilator iverilog
+          verilator --version
+
+      - name: Vendored RTL matches its hashes
+        run: make dut-check
+
+      # apt Verilator is enough for the RTL; the UVM testbench will need the pinned 5.054
+      - name: Lint vendored RTL
+        run: make lint-dut VERILATOR=verilator
+
+      - name: Logged DUT bugs still reproduce
+        run: make repro-check
+
+      - name: Register model generates
+        run: make ral VENV_RDL="$PWD/build/venv-rdl" RAL_OUT=build/ral
