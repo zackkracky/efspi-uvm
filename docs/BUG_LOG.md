@@ -18,6 +18,7 @@ Each entry has its own file in docs/bugs/ with the spec wording, evidence, repro
 | [BUG-08](bugs/BUG-08-dut-byte-lost-on-empty-read.md) | 2026-12-25 | DUT bug | confirmed (simulation and code path) | low | RXDATA read on an empty FIFO in the clock a byte arrives loses the byte | ef_util_lib.v:258-261 | none |
 | [BUG-09](bugs/BUG-09-vtb-miso-driven-on-sampling-edge.md) | 2026-12-25 | TB bug (vendor) | confirmed (simulation and code path) | high | SPI driver changes MISO on the sampling edge, which hides BUG-05 | spi_driver.py:31-35 | none |
 | [BUG-10](bugs/BUG-10-vtb-mode-1-excluded.md) | 2026-12-25 | TB bug (vendor) | confirmed (simulation and code path) | medium | Configuration never selects mode 1, which fails when enabled because of BUG-06 | configure_spi_seq.py:27-28 | none |
+| [BUG-11](bugs/BUG-11-dut-odd-prescaler-too-fast.md) | 2026-12-28 | DUT bug | confirmed (simulation and code path) | medium | Odd PR values give the SCK period of the even value below, up to 1.5 times too fast | spi_master.v:76 | none |
 
 Vendor paths are under `verify/uvm-python/` at EF_SPI 33584f0. DUT paths are under `dut/`.
 The DUT entries are reproduced by `make repro`, without UVM, on Icarus Verilog.

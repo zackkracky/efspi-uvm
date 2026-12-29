@@ -1,0 +1,168 @@
+{
+ "meta": {
+  "command": "reach.py --set mutants mutants/set2 --vendor spi_pr_test:1-6 MOSI_stress_test:1-3 MISO_stress_test:1-3 MISO_MOSI_test:1-3 spi_rx_dis_test:1-3 --jobs 12 --json results/reach.json",
+  "commit": "24f8f4dbd0ec09fb13d5d15d6cc2ae6b0b601003",
+  "date": "2026-12-28 12:30 UTC",
+  "tools": {
+   "verilator": "Verilator 5.054 2026-11-01 rev v5.054",
+   "uvm": "verilator/uvm 656f20d (IEEE 1800.2-2020)",
+   "z3": "Z3 version 5.3.3 - 64 bit - build hashcode 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e",
+   "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+   "python": "3.14.4"
+  }
+ },
+ "suite": [
+  "spi_pr_test:1-6",
+  "MOSI_stress_test:1-3",
+  "MISO_stress_test:1-3",
+  "MISO_MOSI_test:1-3",
+  "spi_rx_dis_test:1-3"
+ ],
+ "mutants": [
+  {
+   "id": "M01",
+   "changed": 7,
+   "runs": 18
+  },
+  {
+   "id": "M02",
+   "changed": 15,
+   "runs": 18
+  },
+  {
+   "id": "M03",
+   "changed": 12,
+   "runs": 18
+  },
+  {
+   "id": "M04",
+   "changed": 6,
+   "runs": 18
+  },
+  {
+   "id": "M05",
+   "changed": 18,
+   "runs": 18
+  },
+  {
+   "id": "M06",
+   "changed": 12,
+   "runs": 18
+  },
+  {
+   "id": "M07",
+   "changed": 2,
+   "runs": 18
+  },
+  {
+   "id": "M08",
+   "changed": 0,
+   "runs": 18
+  },
+  {
+   "id": "M09",
+   "changed": 18,
+   "runs": 18
+  },
+  {
+   "id": "M10",
+   "changed": 0,
+   "runs": 18
+  },
+  {
+   "id": "M11",
+   "changed": 0,
+   "runs": 18
+  },
+  {
+   "id": "M12",
+   "changed": 0,
+   "runs": 18
+  },
+  {
+   "id": "M13",
+   "changed": 0,
+   "runs": 18
+  },
+  {
+   "id": "M14",
+   "changed": 12,
+   "runs": 18
+  },
+  {
+   "id": "M15",
+   "changed": 6,
+   "runs": 18
+  },
+  {
+   "id": "M16",
+   "changed": 18,
+   "runs": 18
+  },
+  {
+   "id": "M17",
+   "changed": 18,
+   "runs": 18
+  },
+  {
+   "id": "N01",
+   "changed": 0,
+   "runs": 18
+  },
+  {
+   "id": "N02",
+   "changed": 0,
+   "runs": 18
+  },
+  {
+   "id": "N03",
+   "changed": 3,
+   "runs": 18
+  },
+  {
+   "id": "N04",
+   "changed": 0,
+   "runs": 18
+  },
+  {
+   "id": "N05",
+   "changed": 6,
+   "runs": 18
+  },
+  {
+   "id": "N06",
+   "changed": 6,
+   "runs": 18
+  },
+  {
+   "id": "N07",
+   "changed": 0,
+   "runs": 18
+  },
+  {
+   "id": "N08",
+   "changed": 0,
+   "runs": 18
+  },
+  {
+   "id": "N09",
+   "changed": 0,
+   "runs": 18
+  },
+  {
+   "id": "N10",
+   "changed": 18,
+   "runs": 18
+  },
+  {
+   "id": "N11",
+   "changed": 12,
+   "runs": 18
+  },
+  {
+   "id": "N12",
+   "changed": 12,
+   "runs": 18
+  }
+ ]
+}

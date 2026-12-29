@@ -31,7 +31,7 @@ docs/VENDOR_TB_REVIEW.md records the per-test numbers.
 |---|---|---|---|---|---|---|
 | REG-01 | Reset values of all registers | README register table; YAML | uvm_reg_hw_reset_seq; STATUS and RIS read directly (SI-02) | RAL mirror compare; STATUS = RIS = 0x05 | compared by reg_reset_test | waived: no bins, the test itself has to pass |
 | REG-02 | Access policy of every field | README register table; YAML | uvm_reg_bit_bash_seq | RAL mirror compare | reg.read, reg.write | covered |
-| REG-03 | PR prescaler, SCK = clk / PR, PR >= 2 | README PR row | write PR, run traffic; PR = 2 and 3 directed (BUG-05) | SPI monitor measures SCK period, odd PR per SI-03 | frame.pr | covered |
+| REG-03 | PR prescaler, SCK = clk / PR, PR >= 2 | README PR row | write PR, run traffic; PR = 2 and 3 directed (BUG-05) | SPI monitor measures SCK period, odd PR per BUG-11 | frame.pr | covered |
 | REG-04 | GCLK enables the core clock | README GCLK row | write GCLK 0/1 | traffic stalls with GCLK=0 | ctrl.gclk | covered |
 | REG-05 | Addresses outside the register map | README register table | write every address one bit away from a register (addr_test) | nothing changes: every register, STATUS and levels vs model, per SI-12 | unmapped.write | covered |
 | RST-01 | Reset during traffic | README register table, reset values | reset at a random moment, then normal traffic (reset_test) | every register, csb and irq vs the reset model | reset.on_pins, reset.tx_held, reset.rx_held, reset.flag_enabled | covered |

@@ -7,19 +7,21 @@ The tables in sections 1, 4 and 6 are written by `make report` from the JSON fil
 <!-- results:summary -->
 | Result | Value |
 | --- | --- |
-| Regression | 49 of 49 runs passed, 13 tests |
+| Regression | 49 of 49 runs as expected, 13 tests; 3 of the runs expect a documented design bug |
 | Functional coverage | 100.0 % (206 of 206 bins) |
 | Verification plan rows | 1 waived, 13 covered |
 | Code coverage | line 100.0 %, branch 98.9 %, toggle 95.7 % |
 | Mutants killed, first set, this testbench | 16 of 17 |
 | Mutants killed, first set, vendor testbench | 7 of 17 |
+| The same, first set, only mutants the vendor stimulus reaches | this testbench 11 of 12, vendor testbench 7 of 12 |
 | Mutants killed, second set, this testbench | 10 of 12 |
 | Mutants killed, second set, vendor testbench | 3 of 12 |
+| The same, second set, only mutants the vendor stimulus reaches | this testbench 4 of 6, vendor testbench 3 of 6 |
 <!-- /results -->
 
 The design has bugs, which were found by reading the specification against the RTL and then confirmed in simulation. [BUG_LOG](BUG_LOG.md) lists them. Each has a reproduction that runs on Icarus Verilog without UVM (`make repro`). The vendor testbench passes even though BUG-05 and BUG-06 are present, and BUG-09 and BUG-10 explain why.
 
-A passing regression does not mean that the design is free of bugs. The tests named `bugNN_test` expect the errors of one documented bug, and they fail if those errors stop appearing.
+A passing regression does not mean that the design is free of bugs. The tests named `bugNN_test` expect the errors of one documented bug, and they fail if those errors stop appearing. BUG-07 and BUG-11 are tolerated by the checks in every test, so only `make repro` shows them.
 
 ![BUG-05: datao takes the old value of MISO](img/bug05-miso-one-bit-late.png)
 
@@ -47,11 +49,11 @@ flowchart LR
 
 - The register model is generated from `EF_SPI.yaml` with PeakRDL. A predictor updates it from the APB monitor.
 - The SPI agent acts as the slave. It changes MISO on the shift edge, as a real slave does. The vendor driver changes it on the sampling edge, which hides BUG-05.
-- The reference model is written from the datasheet, the register description and the decisions in [SPEC_ISSUES](SPEC_ISSUES.md). It uses no signal from inside the design.
+- The reference model is derived from the datasheet and the register description, and uses no signal from inside the design. It is not independent of the design everywhere: where the specification is silent, it expects what the unmodified design was seen to do. [SPEC_ISSUES](SPEC_ISSUES.md) says for each case where the model takes its answer from. In those cases the testbench notices a change, but not that the behaviour itself is wrong.
 - Two timing allowances were sized from the design: how long a byte may take to enter or leave a FIFO, and how long a flag may take to show. The specification gives no latency for either.
 - Neither bus shows the exact clock in which a byte enters or leaves a FIFO. The model therefore keeps a range of possible FIFO levels while a byte moves, and the scoreboard accepts any value in that range.
 
-To measure what the checks can catch, single faults (mutants) are put into copies of the design. A testbench kills a mutant when at least one of its runs fails. There are two sets, and each was frozen, with its hashes committed, before either testbench ran on it:
+To measure what the checks can catch, single faults (mutants) are put into copies of the design. A testbench kills a mutant when at least one of its runs fails. There are two sets, and each was frozen, with its hashes committed, before either testbench ran on it. The branches `measured-2026-12-27` and `measured-2` keep the single commits, because pull requests are squashed on `main`:
 
 - The first set (M01 to M17) has one fault per bug class. It was measured with the checks as they were at the freeze.
 - A review then found faults those checks could not see. The second set (N01 to N12) was frozen first, and the missing checks were written after that.
@@ -144,13 +146,22 @@ Power-up values are 0 in the coverage run, because random ones would count as to
 - Killed by this testbench only: M02, M07, M08, M09, M10, M11, M12, M13, M17
 - Killed by the vendor testbench only: none
 - Killed by neither: M16
+- Not reached by the vendor stimulus (no output changes in any vendor run): M08, M10, M11, M12, M13
 <!-- /results -->
 
 M16 survives both testbenches, and here that is a gap in the checks of this one. With M16, csb goes high between bytes although CTRL.SS stays 1. The SPI monitor reports csb rising inside a byte, but accepts it between two bytes, and the scoreboard never compares csb with SS. The check was added later, together with the second set, and it does fire on M16. The table keeps the result measured before that.
 
 The kills do not all have the same quality. The vendor testbench kills M15 because a sequence fails, not because it compares received data with rx_en.
 
-The vendor sequences never access the interrupt, threshold and flush registers, and they never select mode 1 ([VENDOR_TB_REVIEW](VENDOR_TB_REVIEW.md)). When a vendor run lets a mutant in one of those areas survive, the cause is missing stimulus. The vendor testbench runs on Icarus Verilog and this one on Verilator, so the report compares kills and does not compare code coverage.
+The vendor sequences never access the interrupt, threshold and flush registers, and they never select mode 1 ([VENDOR_TB_REVIEW](VENDOR_TB_REVIEW.md)). A kill rate over the whole set therefore mostly compares how much of the design each suite exercises. To separate that from the quality of the checks, `make reach` records the vendor stimulus once and replays it into every mutant. A mutant whose outputs never change in any vendor run cannot be killed by that suite, whatever it checks. The summary in section 1 gives the kills with and without those mutants.
+
+The mutants that the vendor stimulus reaches and the vendor testbench still misses in this set have different causes:
+
+- M07 and M09 show in STATUS, which the vendor model passes through unchecked (BUG-01).
+- M02 and M16 change when MOSI and csb move, and no vendor check fires on that. This testbench misses M16 as well.
+- M17 only shifts the phase of SCK before the first transfer, which no rule forbids. Reached does not mean that a run should have failed.
+
+The comparison is not balanced in two other ways: this testbench has twice as many runs per mutant, and the mutants were chosen after the vendor testbench had been reviewed. The vendor testbench runs on Icarus Verilog and this one on Verilator, so the report compares kills and does not compare code coverage.
 
 ### Mutants, second set
 
@@ -174,6 +185,7 @@ The vendor sequences never access the interrupt, threshold and flush registers, 
 - Killed by this testbench only: N01, N02, N03, N04, N05, N06, N07, N08, N09
 - Killed by the vendor testbench only: N11, N12
 - Killed by neither: none
+- Not reached by the vendor stimulus (no output changes in any vendor run): N01, N02, N04, N07, N08, N09
 <!-- /results -->
 
 The set covers the areas where the review found the first version of the checks blind. Six of its mutants are faults that version was shown to miss (N01, N03, N05, N07, N09, N11), and the other six are variants of them. The same person wrote the mutants and then the checks, so this table shows that the gaps are closed. It does not measure how well the testbench finds unknown bugs.
@@ -190,10 +202,13 @@ The suite was fixed before the run, so the two stay survivors. The vendor testbe
 
 - The simulator is Verilator, which has two logic states. An unknown value does not propagate as X. Registers get random power-up values instead, so a missing reset can show up as a wrong value.
 - Some constructs are not supported by the pinned tools. [TOOL_GAPS](TOOL_GAPS.md) lists each one with its workaround.
-- For odd prescaler values the design divides by one less than the specification says. The SCK check accepts this, and SPEC_ISSUES SI-03 records the waiver.
+- For odd prescaler values the design divides by one less than the specification says (BUG-11). The model expects the wrong period, so the regression cannot find this bug.
+- A bin says that a situation occurred, not that its result was checked. The bins for PR = 2 and 3 also fill with transmit-only traffic, and there is no cross of PR with rx_en or with the mode.
+- One author wrote the model, the checks, the coverage and both mutant sets, so all of them can share a blind spot.
+- CI runs a smoke subset. The full regression, the coverage and the kill tables were run locally at the commits in section 6.
 - A full FIFO makes the design report the wrong level and threshold flags (BUG-07). The scoreboard accepts and counts those reads, so a second fault that looks exactly the same at 16 bytes would be missed.
 - Received data is checked in random traffic from PR = 4 upwards, because BUG-05 corrupts it at 2 and 3. `bug05_test` covers those two values.
-- The mutants were chosen for this project from the RTL. They are not a random sample, so a kill rate compares two testbenches on this set and does not predict how many real bugs either would find.
+- The mutants were chosen for this project from the RTL. They are not a random sample, so a kill rate compares two testbenches on this set only and does not predict how many real bugs either would find.
 - Every mutant was shown to differ from the original in a separate bench, so a survivor is a miss and not an equivalent design.
 - Icarus has four logic states and Verilator two. The vendor APB monitor reports an unknown read value as an error, which can kill a mutant that this testbench sees only as a wrong value.
 - Only one parameter set was verified: an 8-bit prescaler and 16-entry FIFOs.
@@ -223,6 +238,7 @@ These checks were added:
 | results/coverage.json | `coverage.py build/covlogs/*.dat --json results/coverage.json` | `feb0a7c415fa` | 2026-12-27 18:37 UTC |
 | results/killtable.json | `mutate.py --own reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 ctrl_test:1-3 random_test:1-20 --vendor spi_pr_test:1-6 MOSI_stress_test:1-3 MISO_stress_test:1-3 MISO_MOSI_test:1-3 spi_rx_dis_test:1-3 --jobs 12 --json results/killtable.json` | `10326983ba3a` | 2026-12-27 01:28 UTC |
 | results/killtable2.json | `mutate.py --set mutants/set2 --own reg_reset_test:1 reg_bit_bash_test:1 smoke_test:1-2 fifo_test:1-3 irq_test:1-6 ctrl_test:1-3 addr_test:1-3 reset_test:1-6 random_test:1-20 --vendor spi_pr_test:1-6 MOSI_stress_test:1-3 MISO_stress_test:1-3 MISO_MOSI_test:1-3 spi_rx_dis_test:1-3 --jobs 10 --json results/killtable2.json` | `feb0a7c415fa` | 2026-12-27 19:26 UTC |
+| results/reach.json | `reach.py --set mutants mutants/set2 --vendor spi_pr_test:1-6 MOSI_stress_test:1-3 MISO_stress_test:1-3 MISO_MOSI_test:1-3 spi_rx_dis_test:1-3 --jobs 12 --json results/reach.json` | `24f8f4dbd0ec` | 2026-12-28 12:30 UTC |
 
 | Tool | Version |
 | --- | --- |

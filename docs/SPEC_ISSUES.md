@@ -6,19 +6,24 @@ Each entry: what the spec says (with location), why it is ambiguous, what the RT
 Status: `candidate` (not yet checked), `confirmed`, `not an issue`.
 README line numbers refer to README.md at 33584f0. The PDF repeats the README tables with the same values. Observations come from `make repro`, case `regs` unless another case is named.
 
-| ID | Subject | Status |
-|---|---|---|
-| SI-01 | Mode column says `w` for readable registers | confirmed |
-| SI-02 | STATUS and RIS reset values | confirmed |
-| SI-03 | Odd PR values | confirmed |
-| SI-04 | Interrupt flags are sticky | confirmed |
-| SI-05 | FIFO level cannot show a full FIFO | confirmed |
-| SI-06 | Reads of write-only registers | confirmed |
-| SI-07 | Transfers with SS released | confirmed |
-| SI-08 | GCLK and enable missing from the start-up steps | confirmed |
-| SI-09 | What a TX flush removes | confirmed |
-| SI-10 | Access to a full or empty FIFO | confirmed |
-| SI-11 | When STATUS.done is set | confirmed |
+| ID | Subject | Status | The model takes it from |
+|---|---|---|---|
+| SI-01 | Mode column says `w` for readable registers | confirmed | spec, the register descriptions |
+| SI-02 | STATUS and RIS reset values | confirmed | spec, the bit descriptions |
+| SI-03 | Odd PR values | not an issue | design (BUG-11) |
+| SI-04 | Interrupt flags are sticky | confirmed | spec for sticky and clear, design for setting again |
+| SI-05 | FIFO level cannot show a full FIFO | confirmed | design for the level register; flags as specified or as in BUG-07 |
+| SI-06 | Reads of write-only registers | confirmed | nothing, not compared |
+| SI-07 | Transfers with SS released | confirmed | design |
+| SI-08 | GCLK and enable missing from the start-up steps | confirmed | nothing, the write is not predicted |
+| SI-09 | What a TX flush removes | confirmed | design |
+| SI-10 | Access to a full or empty FIFO | confirmed | design for the dropped byte; empty reads are not compared |
+| SI-11 | When STATUS.done is set | confirmed | design |
+| SI-12 | Access to an address outside the register map | confirmed | design |
+
+Where the last column says "design", the specification is silent or not followed, and the model expects what the
+unmodified design was seen to do. The testbench then finds a change of that behaviour, but it cannot find that the
+behaviour itself is wrong.
 
 ## SI-01 Register table mode column
 - Status: confirmed
@@ -37,11 +42,11 @@ README line numbers refer to README.md at 33584f0. The PDF repeats the README ta
 - Upstream issue: none
 
 ## SI-03 Odd PR values
-- Status: confirmed
+- Status: not an issue: the text is clear and the design does not follow it, which is BUG-11
 - Spec: "SPI Clock Frequency = System Clock / PR" for PR >= 2 (line 63). No restriction to even values.
 - Ambiguity: none in the text; the RTL does not follow it.
 - RTL behaviour: PR = 3, 5, 7, 9 give SCK periods of 2, 4, 6, 8 system clocks (`make repro CASE=pr_odd`).
-- Model resolution: SCK period = PR for even values. For odd values the monitor expects PR - 1 and this entry is the waiver.
+- Model resolution: SCK period = PR for even values. For odd values it expects PR - 1, so that BUG-11 does not fail every run.
 - Upstream issue: none
 
 ## SI-04 Interrupt flags are sticky

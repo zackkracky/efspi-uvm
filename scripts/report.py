@@ -3,7 +3,8 @@
 
 A block is <!-- results:NAME --> ... <!-- /results -->; NAME is summary, regression, coverage,
 killtable, killtable2 or versions. Every number comes from the JSON files in results/; killtable2 is
-the second mutant set, measured after the checks were extended.
+the second mutant set, measured after the checks were extended. reach.json says which mutants change an
+output under the vendor stimulus.
 --check changes nothing and exits 1 when a block is stale.
 """
 import argparse
@@ -16,6 +17,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BLOCK = re.compile(r"(<!-- results:(\w+) -->\n)(.*?)(<!-- /results -->)", re.S)
 KINDS = ("line", "branch", "toggle")
+EXPECTS_BUG = "bug"                                     # bugNN_test passes while its documented bug still shows
 KILLS = {"killtable": "first set", "killtable2": "second set"}
 SUITES = {"own": "This testbench", "vendor": "Vendor testbench"}
 OUTCOMES = {"both": "both testbenches", "own": "this testbench only",
@@ -26,7 +28,7 @@ OUTCOMES = {"both": "both testbenches", "own": "this testbench only",
 
 def load(results):
     """{"regress": ..., "coverage": ..., "killtable": ..., ...}; None for a file that does not exist."""
-    paths = {name: results / f"{name}.json" for name in ("regress", "coverage", *KILLS)}
+    paths = {name: results / f"{name}.json" for name in ("regress", "coverage", *KILLS, "reach")}
     return {name: json.loads(p.read_text()) if p.exists() else None for name, p in paths.items()}
 
 
@@ -94,6 +96,19 @@ def outcomes(mutants):
     return groups
 
 
+def reached(data, kind):
+    """The mutants of one set that change an output under the vendor stimulus, or None when not measured."""
+    if not data[kind] or not data["reach"]:
+        return None
+    changed = {m["id"]: m["changed"] for m in data["reach"]["mutants"]}
+    return [m for m in data[kind]["mutants"] if changed[m["id"]]]
+
+
+def expects_bug(runs):
+    """How many runs pass only while a documented design bug still shows."""
+    return sum(r["test"].startswith(EXPECTS_BUG) for r in runs)
+
+
 def tools(data):
     """{tool: [version, ...]} over all files; more than one version means the files disagree."""
     versions = collections.defaultdict(list)
@@ -131,8 +146,9 @@ def summary(data):
     rows = []
     if regress:
         passed = sum(r["passed"] for r in regress["runs"])
-        rows.append(["Regression", f"{passed} of {len(regress['runs'])} runs passed, "
-                                   f"{len(by_test(regress['runs']))} tests"])
+        rows.append(["Regression", f"{passed} of {len(regress['runs'])} runs as expected, "
+                                   f"{len(by_test(regress['runs']))} tests; {expects_bug(regress['runs'])} of the "
+                                   "runs expect a documented design bug"])
     else:
         rows.append(["Regression", not_run("regress")])
     if coverage:
@@ -151,6 +167,9 @@ def summary(data):
         for suite, name in SUITES.items():
             hit, ran = killed(data[kind]["mutants"], suite)
             rows.append([f"Mutants killed, {which}, {name.lower()}", f"{hit} of {ran}" if ran else "not run yet"])
+        if visible := reached(data, kind):
+            rows.append([f"The same, {which}, only mutants the vendor stimulus reaches", ", ".join(
+                f"{name.lower()} {' of '.join(map(str, killed(visible, suite)))}" for suite, name in SUITES.items())])
     return table(["Result", "Value"], rows)
 
 
@@ -195,6 +214,10 @@ def killtable(data, kind="killtable"):
     if any(outcomes(mutants).values()):
         lines += ["", *(f"- Killed by {OUTCOMES[k]}: {', '.join(map(text, ids)) or 'none'}"
                         for k, ids in outcomes(mutants).items())]
+    if (visible := reached(data, kind)) is not None:
+        hidden = [text(m["id"]) for m in mutants if m not in visible]
+        lines.append(f"- Not reached by the vendor stimulus (no output changes in any vendor run): "
+                     f"{', '.join(hidden) or 'none'}")
     return lines
 
 

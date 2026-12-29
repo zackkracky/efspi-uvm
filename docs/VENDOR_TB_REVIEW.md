@@ -63,7 +63,7 @@ docs/VPLAN.md. One seed per cell; nothing here is a multi-seed result.
   value the monitor saw, so RX errors are caught only through RXDATA reads. A test with fewer than
   50 compares fails.
 - Protocol: the monitor checks the SCK period against PR rounded down to an even number
-  (`spi_monitor.py:101-103`), which matches the RTL and not the spec (SPEC_ISSUES SI-03).
+  (`spi_monitor.py:101-103`), which matches the RTL and not the spec (BUG-11).
 - Pass/fail criterion of a test: upstream greps the run log for `UVM TEST FAIL`, then for
   `UVM TEST PASSED`, and calls anything else unknown (`Makefile.test:55-64`). The `vvp` exit code
   is not part of the verdict, so `vendor_tb/run.sh` reports both and treats unknown as a failure.
@@ -78,8 +78,10 @@ docs/VPLAN.md. One seed per cell; nothing here is a multi-seed result.
 - One seed covers one mode. In all five tests seed 1 writes CFG = 0, seed 2 writes 1 and seed 3 writes 3,
   so the kill table runs seeds 1 to 3 of every test, and 1 to 6 of `spi_pr_test`, which also picks PR.
   All 60 runs of seeds 1 to 12 pass on the unmodified design with `CLKG_GENERIC`.
-- Mutants in interrupts, thresholds, flush, level registers and mode 1 are outside its stimulus. They
-  are reported as such, not as weak checking.
+- Some mutants change no output at all under its stimulus, so it cannot kill them. `make reach` measures
+  which ones, and the report gives the kill numbers with and without them.
+- Level and threshold faults can still show in STATUS, which its sequences poll. The model passes STATUS
+  through (BUG-01), so there the cause is missing checking and not missing stimulus.
 - Mutants on the MISO sampling point may be hidden by BUG-09.
 - In the other direction, its monitor checks the SCK period on every transfer, so prescaler mutants
   are a fair test of this repository's own SCK check.
